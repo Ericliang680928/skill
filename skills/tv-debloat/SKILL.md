@@ -1,6 +1,6 @@
 ---
 name: tv-debloat
-description: Debloat an Android TV or Google TV over network ADB with the open-source CleanYourTV project, disabling ads, telemetry and unwanted preinstalled apps and optionally installing its clean launcher. Use when the user wants to clean up, speed up, remove ads from or replace the home screen of an Android/Google TV. Needs a computer on the same Wi-Fi as the TV.
+description: Use when the user wants to clean up, speed up, remove ads or tracking from, or replace the home screen of an Android TV, Google TV or Android-based projector or TV box, or says 電視瘦身, 去廣告, 關追蹤, 換桌面 or 移除預載 App. Also when they ask whether their Samsung, LG, Roku or other non-Android TV can be cleaned this way. Needs a computer on the same Wi-Fi as the TV.
 ---
 
 # Android TV 瘦身（CleanYourTV）

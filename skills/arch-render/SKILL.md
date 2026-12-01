@@ -1,6 +1,6 @@
 ---
 name: arch-render
-description: Architectural and interior AI visualization through a running ComfyUI server. Turns sketches, CAD/line drawings, site or property photos, empty-room photos or a text brief into photoreal renders; makes time-of-day, season and weather variants, renovation and virtual-staging options, and optional short walkthrough clips. Use when the user wants 建築渲染 / 室內渲染 / 外觀渲染 / 草圖轉寫實 / 虛擬家具佈置 / 改建示意 / 日夜季節變化 / architectural rendering via ComfyUI.
+description: Use when the user wants an architectural or interior visualization made on their ComfyUI server from a sketch, CAD or line drawing, floor plan, site or room photo, or a text brief, to get a photoreal render, a renovation or virtual-staging option, day/night, season or weather variants, or a short walkthrough clip. Also when they say 建築渲染, 室內渲染, 外觀渲染, 草圖轉寫實, 虛擬家具佈置, 改建示意 or 日夜季節變化.
 ---
 
 # Arch Render (ComfyUI)
