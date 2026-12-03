@@ -42,4 +42,4 @@ python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan p
 
 ## iphone-present-mirror
 
-Windows 用的 iPhone 簡報鏡像工具：iPhone 透過 AirPlay（UxPlay）投到電腦，邊放 PowerPoint 邊操作手機，用 F9、F10、F11 在「PPT／手機全螢幕／子母畫面」之間切換，也可以依投影片備忘稿的 `#phone`、`#pip` 自動切換。安裝與使用說明請看 [`iphone-present-mirror/README.md`](iphone-present-mirror/README.md)。
+Windows 用的 iPhone 簡報鏡像工具（提供安裝檔）：iPhone 透過 AirPlay（uxplay-windows）投到電腦，邊放 PowerPoint 邊操作手機，用 F9、F10、F11 在「PPT／手機全螢幕／子母畫面」之間切換，也可以依投影片備忘稿的 `#phone`、`#pip` 自動切換。安裝與使用說明請看 [`iphone-present-mirror/README.md`](iphone-present-mirror/README.md)。

@@ -97,10 +97,13 @@ class Controller:
                 self._last_rect = None
                 self.notify("iPhone 已中斷鏡像")
             if self.hwnd is None:
-                title = self.cfg.get("receiver", {}).get("window_title_contains") or None
-                if self.receiver_pid is None and not title:
+                rcfg = self.cfg.get("receiver", {})
+                title = rcfg.get("window_title_contains") or None
+                names = rcfg.get("process_names") or []
+                if self.receiver_pid is None and not title and not names:
                     return
-                h = self.win.find_window(pid=self.receiver_pid, title_contains=title)
+                h = self.win.find_window(pid=self.receiver_pid, process_names=names,
+                                         title_contains=title)
                 if h is None:
                     return
                 self.hwnd = h

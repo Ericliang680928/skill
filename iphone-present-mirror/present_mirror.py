@@ -3,6 +3,7 @@
 用法：
     python present_mirror.py            # 啟動（系統匣圖示 + 快捷鍵）
     python present_mirror.py --check    # 上台前環境檢查
+    python present_mirror.py --edit-config  # 用記事本開啟設定檔
 """
 from __future__ import annotations
 
@@ -24,13 +25,21 @@ from layout import pick_monitors
 APP_NAME = "iPhone 簡報鏡像"
 BASE_DIR = os.path.dirname(sys.executable if getattr(sys, "frozen", False)
                            else os.path.abspath(__file__))
+FROZEN = getattr(sys, "frozen", False)
+# 安裝版放在 Program Files（不能寫入），設定與紀錄改存到使用者資料夾
+DATA_DIR = (os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "PresentMirror")
+            if FROZEN else BASE_DIR)
 log = logging.getLogger("present_mirror")
 
 DEFAULT_CONFIG = {
     "receiver": {
-        "command": [r"C:\msys64\ucrt64\bin\uxplay.exe",
-                    "-n", "PresentMirror", "-nh", "-vs", "d3d11videosink"],
+        # 預設搭配 uxplay-windows（安裝檔版的 UxPlay）：沒在執行就自動開啟它，再依執行檔名稱找鏡像視窗
+        "launch": r"%ProgramFiles%\uxplay-windows\uxplay-windows.exe",
+        "process_names": ["uxplay-windows.exe", "uxplay.exe"],
         "window_title_contains": "",
+        # 進階：自行編譯的 UxPlay 由本程式直接啟動，例如
+        # [r"C:\msys64\ucrt64\bin\uxplay.exe", "-n", "PresentMirror", "-nh", "-vs", "d3d11videosink"]
+        "command": [],
         "auto_restart": True,
     },
     "projector_monitor": None,
@@ -51,6 +60,35 @@ def _merge(base: dict, extra: dict) -> dict:
             continue  # 註解欄位
         out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
     return out
+
+
+def config_path(explicit: str | None = None) -> str:
+    """決定設定檔位置；安裝版第一次執行時，把預設設定複製到使用者資料夾。"""
+    if explicit:
+        return explicit
+    path = os.path.join(DATA_DIR, "config.json")
+    if FROZEN and not os.path.exists(path):
+        os.makedirs(DATA_DIR, exist_ok=True)
+        bundled = os.path.join(BASE_DIR, "config.json")
+        if os.path.exists(bundled):
+            shutil.copyfile(bundled, path)
+        else:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(DEFAULT_CONFIG, f, ensure_ascii=False, indent=2)
+    return path
+
+
+def launch_external(cfg: dict, win) -> None:
+    """uxplay-windows 這類外部接收器沒在執行時，自動開啟它。"""
+    rc = cfg["receiver"]
+    path = os.path.expandvars(rc.get("launch") or "")
+    if not path or win.process_running(rc.get("process_names")):
+        return
+    if not os.path.isfile(path):
+        log.warning("找不到接收器程式：%s", path)
+        return
+    subprocess.Popen([path], cwd=os.path.dirname(path))
+    log.info("已開啟接收器：%s", path)
 
 
 def load_config(path: str) -> dict:
@@ -119,23 +157,32 @@ def run_check(cfg: dict, win) -> int:
         print(f"{mark} {text}" + (f"\n     → {hint}" if hint and not passed else ""))
 
     print(f"=== {APP_NAME}：環境檢查 ===\n")
-    cmd = cfg["receiver"]["command"]
+    print(f"設定檔：{config_path()}\n")
+    rc = cfg["receiver"]
+    cmd = rc["command"]
     if cmd:
         exe = Receiver(cmd, os.devnull).resolve_exe()
-        line(bool(exe), f"UxPlay：{exe or cmd[0]}", "請依 README 第 1 步安裝，或修改 config.json 的 receiver.command")
+        line(bool(exe), f"UxPlay：{exe or cmd[0]}", "請安裝 UxPlay，或修改設定檔的 receiver.command")
+        tl = subprocess.run(["tasklist", "/FI", "IMAGENAME eq uxplay.exe"], capture_output=True,
+                            text=True, errors="ignore", creationflags=0x08000000)
+        if "uxplay.exe" in tl.stdout.lower():
+            line(None, "已有 uxplay.exe 在執行，本程式啟動時可能會衝突，請先關掉")
     else:
-        line(bool(cfg["receiver"]["window_title_contains"]), "使用其他接收器（依視窗標題尋找）",
-             "請設定 receiver.window_title_contains")
+        launch = os.path.expandvars(rc.get("launch") or "")
+        if launch:
+            line(os.path.isfile(launch), f"接收器：{launch}",
+                 "請先安裝 uxplay-windows（安裝本程式時勾選即可，或到 github.com/leapbtw/uxplay-windows 下載）")
+        running = win.process_running(rc.get("process_names"))
+        line(True if running else None,
+             "接收器執行中" if running else "接收器還沒開啟（啟動本程式時會自動開啟）")
+        if not rc.get("process_names") and not rc.get("window_title_contains"):
+            line(False, "沒有設定要找哪個程式的視窗", "請設定 receiver.process_names")
 
     sc = subprocess.run(["sc", "query", "Bonjour Service"], capture_output=True,
-                        text=True, errors="ignore")
-    line("RUNNING" in sc.stdout, "Bonjour 服務執行中", "請安裝 Bonjour（README 第 1 步），或在「服務」中啟動 Bonjour Service")
-
-    tl = subprocess.run(["tasklist", "/FI", "IMAGENAME eq uxplay.exe"], capture_output=True,
-                        text=True, errors="ignore")
-    line(None if "uxplay.exe" in tl.stdout.lower() else True,
-         "沒有其他 UxPlay 在執行" if "uxplay.exe" not in tl.stdout.lower()
-         else "已有 uxplay.exe 在執行，本程式啟動時可能會衝突，請先關掉")
+                        text=True, errors="ignore", creationflags=0x08000000)
+    line(True if "RUNNING" in sc.stdout else None,
+         "Bonjour 服務執行中" if "RUNNING" in sc.stdout
+         else "Bonjour 服務沒在執行（uxplay-windows 開始 AirPlay 時會自動處理；iPhone 找不到電腦時再重開機試試）")
 
     monitors = win.list_monitors()
     print(f"\n偵測到 {len(monitors)} 個螢幕：")
@@ -164,7 +211,7 @@ def run_check(cfg: dict, win) -> int:
             line(False, f"快捷鍵 {name}={key} 無效", str(e))
 
     print("\n提醒：iPhone 與電腦要在同一個網路；場地 Wi-Fi 不通時改用 iPhone 個人熱點。")
-    print("\n結果：" + ("全部通過，可以上台！" if ok else "有項目需要處理。"))
+    print("\n結果：" + ("沒有發現問題，可以上台！" if ok else "有項目需要處理。"))
     return 0 if ok else 1
 
 
@@ -189,7 +236,10 @@ def run_tray(ctrl: Controller, on_quit, hotkey_cfg: dict):
                     checked=lambda item: ctrl.mode == mode and not ctrl.hidden, radio=True)
 
     def open_log(icon, item):
-        os.startfile(os.path.join(BASE_DIR, "present_mirror.log"))
+        os.startfile(os.path.join(DATA_DIR, "present_mirror.log"))
+
+    def edit_config(icon, item):
+        open_config_in_notepad()
 
     def quit_(icon, item):
         icon.stop()
@@ -204,6 +254,7 @@ def run_tray(ctrl: Controller, on_quit, hotkey_cfg: dict):
              checked=lambda item: ctrl.hidden),
         Item(f"切換橫/直向\t{hotkey_cfg.get('rotate', '')}", lambda icon, item: ctrl.rotate()),
         Menu.SEPARATOR,
+        Item("編輯設定檔（改完請重新啟動）", edit_config),
         Item("開啟紀錄檔", open_log),
         Item("結束", quit_),
     ))
@@ -221,11 +272,16 @@ def run_tray(ctrl: Controller, on_quit, hotkey_cfg: dict):
     on_quit()
 
 
+def open_config_in_notepad(explicit: str | None = None) -> None:
+    subprocess.Popen(["notepad.exe", config_path(explicit)])
+
+
 # ------------------------------------------------------------------ 主程式
 def main() -> int:
     ap = argparse.ArgumentParser(description=APP_NAME)
     ap.add_argument("--check", action="store_true", help="環境檢查")
-    ap.add_argument("--config", default=os.path.join(BASE_DIR, "config.json"))
+    ap.add_argument("--edit-config", action="store_true", help="用記事本開啟設定檔")
+    ap.add_argument("--config", default=None, help="設定檔路徑（預設自動決定）")
     args = ap.parse_args()
 
     try:
@@ -238,15 +294,25 @@ def main() -> int:
 
     import wincontrol as win
     win.set_dpi_aware()
+    os.makedirs(DATA_DIR, exist_ok=True)
+    if args.edit_config:
+        open_config_in_notepad(args.config)
+        return 0
+    if args.check and sys.stdout is None and win.attach_console():
+        sys.stdout = open("CONOUT$", "w", encoding="utf-8")
+        sys.stdin = open("CONIN$", encoding="utf-8")
     try:
-        cfg = load_config(args.config)
+        cfg = load_config(config_path(args.config))
     except (OSError, ValueError) as e:
-        win.message_box(f"config.json 讀取失敗：\n{e}", error=True)
+        win.message_box(f"設定檔讀取失敗：\n{e}", error=True)
         return 1
     if args.check:
-        return run_check(cfg, win)
+        code = run_check(cfg, win)
+        if FROZEN:
+            input("\n按 Enter 關閉視窗…")
+        return code
 
-    handlers = [logging.FileHandler(os.path.join(BASE_DIR, "present_mirror.log"), encoding="utf-8")]
+    handlers = [logging.FileHandler(os.path.join(DATA_DIR, "present_mirror.log"), encoding="utf-8")]
     if sys.stdout:
         handlers.append(logging.StreamHandler(sys.stdout))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
@@ -264,14 +330,16 @@ def main() -> int:
         win.message_box(f"快捷鍵設定錯誤：{e}", error=True)
         return 1
 
-    receiver = Receiver(cfg["receiver"]["command"], os.path.join(BASE_DIR, "uxplay.log"))
+    receiver = Receiver(cfg["receiver"]["command"], os.path.join(DATA_DIR, "uxplay.log"))
     if receiver.enabled:
         try:
             receiver.start()
         except FileNotFoundError:
             win.message_box("找不到 UxPlay：\n" + cfg["receiver"]["command"][0]
-                            + "\n\n請先依 README 安裝，或修改 config.json。", error=True)
+                            + "\n\n請修改設定檔的 receiver.command。", error=True)
             return 1
+    else:
+        launch_external(cfg, win)
 
     ctrl = Controller(win, cfg)
     ctrl.set_receiver_pid(receiver.pid)
@@ -295,8 +363,18 @@ def main() -> int:
 
     def ticker():
         backoff = 1.0
+        n = 0
+        warned = False
         while not stop.wait(0.5):
+            n += 1
             try:
+                if not receiver.enabled and n % 20 == 0:     # 每 10 秒確認外部接收器還在
+                    if win.process_running(cfg["receiver"].get("process_names")):
+                        warned = False
+                    elif not warned:
+                        warned = True
+                        ctrl.notify("接收器沒有在執行，正在重新開啟 uxplay-windows…")
+                        launch_external(cfg, win)
                 if receiver.enabled and not receiver.alive() and cfg["receiver"].get("auto_restart", True):
                     log.warning("接收器結束了，%.0f 秒後重新啟動（詳見 uxplay.log）", backoff)
                     if stop.wait(backoff):
@@ -313,7 +391,7 @@ def main() -> int:
 
     threading.Thread(target=ticker, daemon=True, name="ticker").start()
     cmd = cfg["receiver"]["command"]
-    name = cmd[cmd.index("-n") + 1] if "-n" in cmd[:-1] else "這台電腦"
+    name = cmd[cmd.index("-n") + 1] if "-n" in cmd[:-1] else "PresentMirror 或 uxplay-windows"
     log.info("就緒。iPhone：控制中心 → 螢幕鏡像輸出 → 選「%s」", name)
 
     def shutdown():

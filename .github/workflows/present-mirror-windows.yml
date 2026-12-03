@@ -1,0 +1,57 @@
+name: PresentMirror Windows installer
+
+on:
+  push:
+    paths:
+      - "iphone-present-mirror/**"
+      - ".github/workflows/present-mirror-windows.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: iphone-present-mirror
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Logic tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Windows smoke test (window control)
+        run: python tests/smoke_windows.py
+
+      - name: Environment check runs
+        run: |
+          python present_mirror.py --check
+          exit 0
+
+      - name: Build exe
+        run: |
+          python -c "from present_mirror import make_icon_image as m; m().resize((256,256)).save('app.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
+          python -m PyInstaller --noconfirm --clean --windowed --onedir --name PresentMirror --icon app.ico --hidden-import pystray._win32 present_mirror.py
+          Copy-Item config.json dist\PresentMirror\config.json
+
+      - name: Build installer
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\Languages\ChineseTraditional.isl")) {
+            try { Invoke-WebRequest https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseTraditional.isl -OutFile installer\ChineseTraditional.isl } catch { Write-Warning "Chinese language file unavailable, using English" }
+          }
+          & $iscc /DAppVersion=1.0.${{ github.run_number }} installer\PresentMirror.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PresentMirror-Setup
+          path: iphone-present-mirror/installer/Output/*.exe
+          if-no-files-found: error

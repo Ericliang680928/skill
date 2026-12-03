@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import os
 import threading
 from ctypes import wintypes
 from typing import Callable, Dict, List, Optional, Tuple
@@ -25,6 +26,15 @@ SW_HIDE, SW_SHOWNOACTIVATE, SW_RESTORE = 0, 4, 9
 WM_HOTKEY, WM_QUIT = 0x0312, 0x0012
 MOD_NOREPEAT = 0x4000
 ERROR_ALREADY_EXISTS = 183
+
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+kernel32.OpenProcess.restype = wintypes.HANDLE
+kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+kernel32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD,
+                                                wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+kernel32.K32EnumProcesses.argtypes = [ctypes.POINTER(wintypes.DWORD), wintypes.DWORD,
+                                      ctypes.POINTER(wintypes.DWORD)]
 
 _GetLongPtr = getattr(user32, "GetWindowLongPtrW", user32.GetWindowLongW)
 _SetLongPtr = getattr(user32, "SetWindowLongPtrW", user32.SetWindowLongW)
@@ -103,19 +113,56 @@ def is_window(hwnd) -> bool:
     return bool(user32.IsWindow(hwnd))
 
 
-def find_window(pid: Optional[int] = None, title_contains: Optional[str] = None):
-    """找出指定程序（或標題含某字）最大的可見視窗。"""
+def process_name(pid: int) -> str:
+    """回傳程序的執行檔名稱（小寫），例如 uxplay-windows.exe；取不到時回傳空字串。"""
+    h = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not h:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(1024)
+        size = wintypes.DWORD(len(buf))
+        if kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
+            return os.path.basename(buf.value).lower()
+        return ""
+    finally:
+        kernel32.CloseHandle(h)
+
+
+def process_running(names) -> bool:
+    wanted = {n.lower() for n in names or []}
+    if not wanted:
+        return False
+    arr = (wintypes.DWORD * 4096)()
+    needed = wintypes.DWORD()
+    if not kernel32.K32EnumProcesses(arr, ctypes.sizeof(arr), ctypes.byref(needed)):
+        return False
+    count = needed.value // ctypes.sizeof(wintypes.DWORD)
+    return any(arr[i] and process_name(arr[i]) in wanted for i in range(count))
+
+
+def find_window(pid: Optional[int] = None, process_names=None,
+                title_contains: Optional[str] = None, min_size: int = 150):
+    """找出鏡像視窗：依 PID、執行檔名稱或標題文字比對，取最大的可見視窗。"""
     best, best_area = None, 0
+    names = {n.lower() for n in process_names or []}
     needle = (title_contains or "").lower()
+    name_cache: Dict[int, str] = {}
 
     def cb(hwnd, _lp):
         nonlocal best, best_area
         if not user32.IsWindowVisible(hwnd):
             return True
+        p = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
         if pid is not None:
-            p = wintypes.DWORD()
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
             if p.value != pid:
+                return True
+        elif names:
+            if p.value not in name_cache:
+                name_cache[p.value] = process_name(p.value)
+            if name_cache[p.value] not in names:
+                return True
+            if needle and needle not in get_title(hwnd).lower():
                 return True
         elif needle:
             if needle not in get_title(hwnd).lower():
@@ -123,7 +170,9 @@ def find_window(pid: Optional[int] = None, title_contains: Optional[str] = None)
         else:
             return True
         r = get_rect(hwnd)
-        area = r.width * r.height if r else 0
+        if not r or r.width < min_size or r.height < min_size:
+            return True     # 略過系統匣選單、小提示框
+        area = r.width * r.height
         if area > best_area:
             best, best_area = hwnd, area
         return True
@@ -131,6 +180,14 @@ def find_window(pid: Optional[int] = None, title_contains: Optional[str] = None)
     proc = WNDENUMPROC(cb)
     user32.EnumWindows(proc, 0)
     return best
+
+
+def attach_console() -> bool:
+    """打包成無主控台的 exe 時，為 --check 開一個主控台視窗。"""
+    if not kernel32.AllocConsole():
+        return False
+    kernel32.SetConsoleOutputCP(65001)
+    return True
 
 
 def set_borderless(hwnd, borderless: bool) -> None:

@@ -1,15 +1,13 @@
 {
-  "_說明": "詳見 README.md 的「設定檔」一節。修改後重新啟動程式即可生效。",
+  "_說明": "修改後請重新啟動程式。各欄位說明見 README.md 的「設定檔」一節。",
   "receiver": {
-    "command": [
-      "C:\\msys64\\ucrt64\\bin\\uxplay.exe",
-      "-n",
-      "PresentMirror",
-      "-nh",
-      "-vs",
-      "d3d11videosink"
+    "launch": "%ProgramFiles%\\uxplay-windows\\uxplay-windows.exe",
+    "process_names": [
+      "uxplay-windows.exe",
+      "uxplay.exe"
     ],
     "window_title_contains": "",
+    "command": [],
     "auto_restart": true
   },
   "projector_monitor": null,

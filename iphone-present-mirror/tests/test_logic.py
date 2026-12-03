@@ -26,9 +26,11 @@ class FakeWin:
     def list_monitors(self):
         return list(self.monitors)
 
-    def find_window(self, pid=None, title_contains=None):
+    def find_window(self, pid=None, process_names=None, title_contains=None):
         for h, p in self.pid_of.items():
-            if p == pid and h in self.windows and self.visible.get(h, True):
+            if h not in self.windows or not self.visible.get(h, True):
+                continue
+            if (pid is not None and p == pid) or (pid is None and p in (process_names or [])):
                 return h
         return None
 
@@ -179,6 +181,13 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(parse_tag("#pip"), PIP)
         self.assertIsNone(parse_tag(""))
         self.assertIsNone(parse_tag(None))
+
+    def test_find_by_process_name(self):
+        ctrl = Controller(self.win, DEFAULT_CONFIG)        # 沒有 PID，用執行檔名稱找
+        self.win.windows[9] = Rect(0, 0, 600, 1300)
+        self.win.pid_of[9] = "uxplay-windows.exe"
+        ctrl.tick()
+        self.assertEqual(ctrl.hwnd, 9)
 
     def test_rotate(self):
         self.connect()
