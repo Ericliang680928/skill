@@ -1,0 +1,41 @@
+{
+  "_說明": "詳見 README.md 的「設定檔」一節。修改後重新啟動程式即可生效。",
+  "receiver": {
+    "command": [
+      "C:\\msys64\\ucrt64\\bin\\uxplay.exe",
+      "-n",
+      "PresentMirror",
+      "-nh",
+      "-vs",
+      "d3d11videosink"
+    ],
+    "window_title_contains": "",
+    "auto_restart": true
+  },
+  "projector_monitor": null,
+  "phone_aspect": 0.4615,
+  "presenter": {
+    "corner": "top-right",
+    "height_ratio": 0.6,
+    "margin": 24,
+    "topmost": true
+  },
+  "pip": {
+    "corner": "bottom-right",
+    "height_ratio": 0.55,
+    "margin": 32
+  },
+  "hotkeys": {
+    "presenter": "F9",
+    "phone": "F10",
+    "pip": "F11",
+    "hide": "F8",
+    "rotate": "Ctrl+F8"
+  },
+  "powerpoint": {
+    "auto_switch": true,
+    "phone_tag": "#phone",
+    "pip_tag": "#pip",
+    "poll_seconds": 0.4
+  }
+}
