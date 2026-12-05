@@ -1,0 +1,7 @@
+sku,name,spec,unit,alt_units,default_unit,allow_fraction,active
+CK-001,去皮雞胸肉,10kg/箱,箱,箱=1;公斤=0.1,箱,no,yes
+CK-002,去骨雞腿肉,10kg/箱,箱,箱=1;公斤=0.1,箱,no,yes
+CN-010,冷凍玉米粒,1kg/包,包,包=1;箱=10,包,no,yes
+CN-011,冷凍玉米粒,3kg/包,包,包=1;箱=4,,no,yes
+VG-020,高麗菜,公斤計價,公斤,公斤=1;台斤=0.6;斤=0.6,公斤,yes,yes
+EG-001,洗選蛋,30顆/盤,盤,盤=1;箱=12,盤,no,yes
