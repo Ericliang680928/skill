@@ -28,7 +28,7 @@ python3 <skill 目錄>/scripts/brain.py init [--dir brain]
 brain/
   rules.md        規則檔：使用者回饋累積成的做法（每次開工必讀）
   profile.md      使用者的目標、進行中專案、慣用工具、可用時間
-  index.md        筆記總表與關聯地圖
+  index.md        筆記總表與關聯（由 `brain.py index` 自動產生）
   changelog.md    每一次已批准變更的紀錄
   sources/        原始資料原文，存入後不再修改
   0-inbox/        還不確定歸屬的項目
@@ -42,7 +42,7 @@ brain/
 
 1. 讀 `brain/rules.md`，其中「採用中」與「試行中」的規則優先於本檔的預設做法（三條原則除外）。
 2. 讀 `brain/profile.md`。若目標、專案、工具、可用時間還是空的，先問使用者這四項，再開始整理；使用者想先丟東西進來也可以，缺的之後補。
-3. 讀 `brain/index.md`，知道已經有什麼，才找得到關聯。
+3. 讀 `brain/index.md`，知道已經有什麼，才找得到關聯。需要細節時再用搜尋開個別筆記，不要一次讀完整個知識庫。
 
 ## 收件（capture）
 
@@ -77,7 +77,9 @@ brain/
 4. 已完成、已取消、或超過一段時間沒動？→ `4-archive/`
 5. 判斷不出來 → 留在 `0-inbox/`，並在提案中寫出**建議的歸屬與理由**，由使用者決定。不要為了清空收件箱而硬分。
 
-`task`、`request`、`commitment` 一定要有狀態（`open` / `doing` / `waiting` / `done` / `dropped`），有期限就記期限，沒有就寫「未定」。
+`task`、`request`、`commitment` 一定要有狀態（`open` / `doing` / `waiting` / `done` / `dropped`）和 `due` 欄位：有期限寫 `YYYY-MM-DD`，沒有就寫 `未定`。
+
+資料夾裡名為 `README.md` 的檔案（例如專案說明）不算筆記，不需要檔頭。
 
 ## 筆記格式
 
@@ -91,6 +93,7 @@ type: observation
 status: active
 created: 2026-11-19
 source: sources/2026-11-19-example.md
+due: 未定
 sensitive: false
 links:
   - to: 2026-11-10-other-note
@@ -102,16 +105,18 @@ links:
 ```
 
 - `status`：一般筆記用 `active` / `archived`；任務類用上面那組。
+- `due`：只有 `task`、`request`、`commitment` 必填，其他類型可省略。
 - `rel`（關聯標籤）：`supports`、`contradicts`、`depends-on`、`part-of`、`follows-from`、`about`、`decided-by`、`blocks`、`related`。盡量不用 `related`，用了要在 `why` 說清楚。
-- `source`：使用者親口說的寫 `user`；自己推論出來的寫 `inferred`，內文要註明是推論。
+- `source`：`sources/` 下的原文路徑或網址；使用者親口說的寫 `user`；自己推論出來的寫 `inferred`，內文要註明是推論；出處不明寫 `unknown`。
+- 檔頭每個欄位寫成單行 `key: value`，不要用多行文字或巢狀結構（`links` 除外）。
 - `sensitive: true`：健康、財務、帳密、他人隱私、未公開的商業資訊。這類內容在提案中要**單獨標出來**逐項確認，帳號密碼與金鑰一律不存。
 
 ## 存入前的批准步驟
 
 1. 列出**存入提案**，每一項包含：動作（新增／修改／搬移／刪除）、目標路徑、類型、一句話內容、要建立的關聯、是否敏感。修改與刪除要附上會被改掉的原內容。
 2. 等使用者回覆。可以全部同意、只同意部分、或逐項修改。沒被同意的項目不寫入。
-3. 寫入已批准的項目，並更新 `index.md` 與 `changelog.md`。
-4. **驗證**：執行 `python3 <skill 目錄>/scripts/brain.py check --dir brain`，並讀回剛寫的檔案。
+3. 寫入已批准的項目，在 `changelog.md` 最上方加一行紀錄，然後執行 `python3 <skill 目錄>/scripts/brain.py index --dir brain` 重建索引（不要手改索引的自動區塊）。
+4. **驗證**：執行 `python3 <skill 目錄>/scripts/brain.py check --dir brain`，並讀回剛寫的檔案。有 ERROR 就修正後重跑。
 5. 在回覆的「記憶更新」段落列出實際寫入的路徑。寫入失敗或檢查有錯，照實說，不要寫成已完成。
 
 使用者只是問問題、沒有要存東西時，不需要提案，直接回答。
@@ -128,7 +133,7 @@ links:
 
 ## 轉成行動與思考
 
-- **行動**：把筆記轉成排好優先順序的下一步，每項有對象、預期結果、期限。參考 `profile.md` 的可用時間，不要排出做不完的清單。
+- **行動**：先執行 `brain.py tasks --dir brain` 取得未完成的任務、請求、承諾（依期限排序，逾期會標出），再把筆記轉成排好優先順序的下一步，每項有對象、預期結果、期限。參考 `profile.md` 的可用時間，不要排出做不完的清單。
 - **草稿**：幫使用者寫貼文、信件、文件時，依 `profile.md` 與 `rules.md` 裡的語氣偏好，引用的內容標明出自哪則筆記或來源。草稿只是草稿，發布前要使用者確認。
 - **思考**：先釐清想要的結果，把已知事實與未知分開列，指出最弱的假設並說明理由，再給建議。
 
@@ -161,6 +166,7 @@ links:
 - 來源：使用者說「逐字稿不用每句都拆，我只要決定跟待辦」（2026-11-19）
 - 範圍：type 為會議逐字稿的來源
 - 判斷方式：使用者之後沒有再要求刪掉多餘筆記
+- 結果：（試行後補上觀察到的情況）
 ```
 
 `rules.md` 的任何變更同樣要先批准，並記入 `changelog.md`。規則不能推翻本檔的三條原則。
@@ -177,10 +183,19 @@ links:
 
 使用者說「回顧」「週回顧」時：
 
-1. 執行 `brain.py check`，它會列出格式問題、失效連結、以及在收件箱放超過 7 天的項目。
+1. 執行 `brain.py check` 與 `brain.py tasks`。前者列出格式問題、失效連結、逾期項目、沒被引用的原文、放錯狀態的封存筆記，以及在收件箱放超過 7 天的項目；後者列出所有未完成事項。
 2. 提議清理收件箱、把完成的專案移到封存、更新任務狀態。
 3. 檢視「試行中」的規則，回報結果，請使用者決定去留。
 4. 用五段格式回覆。
+
+## 保存（git）
+
+知識庫若在 git repo 裡，檔案寫入後還要 commit 才有版本紀錄；在雲端工作階段還要 push，否則工作階段結束內容就消失。
+
+- 每批已批准的變更驗證通過後，commit 一次，訊息寫清楚存了什麼。
+- push 之前確認遠端 repo 是私人的。若是公開 repo，先告訴使用者，不要把個人內容推上去。
+- 使用者第一次同意 push 到某個 repo 後，同一個 repo 之後的批次不必再問。
+- 回報時分開說明「已寫入檔案」「已 commit」「已 push」各做到哪一步。
 
 ## 選用：Notion 等外部儲存
 

@@ -57,7 +57,7 @@ python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan p
 - 回顧:說「週回顧」,清理收件箱、更新任務狀態、檢視試行中的規則。
 
 ### 知識庫結構
-`brain/` 下有 `rules.md`(規則檔)、`profile.md`(你的目標與偏好)、`index.md`(筆記總表)、`changelog.md`(變更紀錄)、`sources/`(原文)、以及 `0-inbox`、`1-projects`、`2-areas`、`3-resources`、`4-archive` 五個資料夾。
+`brain/` 下有 `rules.md`(規則檔)、`profile.md`(你的目標與偏好)、`index.md`(筆記總表,自動產生)、`changelog.md`(變更紀錄)、`sources/`(原文)、以及 `0-inbox`、`1-projects`、`2-areas`、`3-resources`、`4-archive` 五個資料夾。
 
 ### 注意
 - 記憶就是這些檔案。沒寫進檔案的內容,下一次對話不會存在;在雲端環境使用時要 commit 並 push 才會保留。
@@ -68,4 +68,7 @@ python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan p
 ```
 python3 second-brain/scripts/brain.py init  [--dir brain]
 python3 second-brain/scripts/brain.py check [--dir brain] [--stale 7]
+python3 second-brain/scripts/brain.py index [--dir brain]   # 重建 index.md 的筆記總表與關聯
+python3 second-brain/scripts/brain.py tasks [--dir brain]   # 依期限列出未完成事項
+python3 second-brain/scripts/test_brain.py                 # 跑測試
 ```
