@@ -39,3 +39,40 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## daily-ai-teacher
+
+每日一課的 AI 應用與資料庫家教。56 天課程，從「LLM 是什麼、SQL 怎麼寫」一路到 Claude API、Tool use、RAG、pgvector、Agent、安全的 Text-to-SQL，最後做一個結合 AI 與資料庫的 Capstone。
+
+### 每天會發生什麼
+1. 抽問到期的舊課（間隔重複：1 → 3 → 7 → 14 → 30 天，答不好就隔天再來）。
+2. 新課：一句話重點 → 為什麼重要 → 核心概念 → **動手做（真的執行）** → 3 題小測驗。
+3. 記錄進度與連續天數；每 7 天一個複習＋迷你專案。
+
+課程分四階段：打地基（1–14）→ 動手做（15–28）→ AI 遇上資料庫（29–42）→ 進階與整合（43–56）。完整課綱見 `daily-ai-teacher/curriculum.json`。
+
+### 事前準備
+1. 需要 `python3`（只用標準庫）。後面的課會用到 Docker（Postgres / pgvector / Redis）與 Anthropic API key，沒有也能先上前面的課。
+2. 把 `daily-ai-teacher/` 複製到 `~/.claude/skills/`（全域）或 `<專案>/.claude/skills/`。
+3. 在**你自己的電腦**執行 Claude Code；進度存在 `~/.daily-ai-teacher/progress.json`，雲端暫時性環境不會保留。
+
+### 使用
+在你的學習資料夾執行 `claude`，然後說：
+
+> 今天的課
+
+第一次會問你每天可用分鐘數、程度與可用環境。之後每天同一句話即可。其他說法：
+- 「我學到哪了」：進度、連續天數、弱點課程
+- 「複習」：只做到期複習
+- 「跳到第 16 課」、「這課跳過」、「今天只有 10 分鐘」
+
+### 手動指令（進階）
+```
+python3 daily-ai-teacher/scripts/progress.py today|status
+python3 daily-ai-teacher/scripts/progress.py done 5 --score 4 --note "..."
+python3 daily-ai-teacher/scripts/seed_shop_db.py -o shop.db [--bulk 100000]
+```
+
+### 想每天自動提醒
+Claude Code 本身不會自己跳出來。可以用排程任務（例如 `/loop` 或 Claude Code 的 scheduled tasks）每天固定時間叫它執行「今天的課」，或把提醒放進你的行事曆。
+
