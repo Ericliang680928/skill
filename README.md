@@ -2,6 +2,9 @@
 
 Claude Code skills.
 
+- [`comfyui-music-video`](comfyui-music-video/) — 用 ComfyUI 把一首歌做成 MV
+- [`instagram-agent-skill-zh`](instagram-agent-skill-zh/) — 中文版 Instagram 經營 skills(13 個,免費、不需 API key)
+
 ## comfyui-music-video
 
 給 Claude Code 一首歌、一張主唱圖和 ComfyUI 網址,它會規劃 12 段分鏡與秒數、分離人聲、透過 ComfyUI API 送出 MiniMax H3 影片工作流,最後合併成配上原曲的 MV。
