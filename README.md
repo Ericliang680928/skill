@@ -13,3 +13,4 @@ Personal collection of Claude skills.
 | [sales-strategist](skills/sales-strategist/SKILL.md) | 業務策略與提案：拜訪準備、探詢需求（SPIN／落差分析／痛點漏斗）、異議處理、跟進訊息與提案書。Adapted from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
 | [line-order-parser](skills/line-order-parser/SKILL.md) | LINE 批發訂單整理：把客戶在 LINE 傳的口語訂單、截圖、手寫單對照品項主檔與別名，整理成訂單表，不確定的標出來並擬好回問草稿，確認後輸出 ERP 匯入用 CSV。 |
 | [hallmark](skills/hallmark/SKILL.md) | 網頁設計 skill：50 個主題、自動檢查「AI 味」版面（瀏覽器多寬度實測），支援 redesign / audit。Source: [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT). |
+| [book-to-skill](skills/book-to-skill/SKILL.md) | 把書（PDF、EPUB、DOCX、Markdown、HTML、RTF）或公司手冊、SOP 拆成 skill：每章重點、名詞表、做法整理、速查表。生成答案的準確度官方尚未測量，別人的書轉成的 skill 僅供個人使用。Source: [virgiliojr94/book-to-skill](https://github.com/virgiliojr94/book-to-skill) (MIT). |
