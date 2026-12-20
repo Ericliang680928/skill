@@ -38,7 +38,7 @@ description: 撰寫 Instagram Reels 短影音腳本:鉤子、內容結構、口�
 【關鍵字】 3~5 個受眾會搜的詞(放進文案、字幕或畫面文字)
 ```
 
-模板檔:`../../templates/reels-script.md`。
+模板檔:`templates/reels-script.md`。
 
 ## 寫作原則
 - **一支影片只講一件事。** 想講三件事就拆三支。
@@ -49,7 +49,7 @@ description: 撰寫 Instagram Reels 短影音腳本:鉤子、內容結構、口�
 - CTA 只放一個,而且與目標一致:要分享就設計「傳給誰」的情境;要收藏就是「之後會用到的清單」;要留言就問容易回答的二選一問題。
 
 ## 完成後
-1. 跑 `scripts/caption_lint.py` 檢查貼文文案。
+1. 跑 `../ig-caption-linter/scripts/caption_lint.py` 檢查貼文文案。
 2. 建議使用者拍完後用 `ig-reels-scorer` 對腳本或成片描述評分。
 3. 文案若讀起來像模板,用 `ig-humanizer` 再磨一次。
 

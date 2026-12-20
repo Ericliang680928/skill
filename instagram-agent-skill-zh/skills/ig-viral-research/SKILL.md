@@ -16,7 +16,7 @@ description: 拆解 Instagram 爆款貼文或 Reels(使用者貼文案、逐字�
 
 ## 拆解步驟
 
-用 `../../templates/viral-teardown.md` 的欄位逐項填寫:
+用 `templates/viral-teardown.md` 的欄位逐項填寫:
 
 1. **鉤子**:第一句話/第一個畫面是什麼?屬於 `ig-hook-formulas` 的哪一型?它在 3 秒內給了觀眾什麼承諾?
 2. **結構**:用「時間軸」寫出每段在做什麼(例:0–3s 鉤子 → 3–8s 痛點 → 8–25s 三個步驟 → 25–30s 收尾 CTA)。

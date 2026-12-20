@@ -40,10 +40,10 @@ P2:...
 【貼文文案】第一行 + 內文 + CTA + 最多 3~5 個主題標籤
 【視覺規格】比例、字級、色票
 ```
-模板:`../../templates/carousel.md`。
+模板:`templates/carousel.md`。
 
 ## 完成後
-- 跑 `scripts/caption_lint.py` 檢查文案。
+- 跑 `../ig-caption-linter/scripts/caption_lint.py` 檢查文案。
 - 如果主題適合,建議把輪播中最強的一頁改成 Reels 鉤子,做成同題材的第二種格式。
 
 ## 規則

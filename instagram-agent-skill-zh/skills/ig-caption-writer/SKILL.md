@@ -43,7 +43,7 @@ description: 撰寫 Instagram 貼文文案(Reels、輪播、單圖、限動文�
 ## 品質檢查
 產出前自己過一遍,再請使用者執行(或你直接執行):
 ```
-python3 scripts/caption_lint.py caption.txt
+python3 ../ig-caption-linter/scripts/caption_lint.py caption.txt
 ```
 有 AI 腔警告時,交給 `ig-humanizer` 重寫。
 

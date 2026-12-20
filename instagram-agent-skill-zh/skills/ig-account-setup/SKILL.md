@@ -19,7 +19,7 @@ description: 建立或重做 Instagram 帳號定位檔(brand.md),並優化個人
    - **變現目標**:接業配、賣課、賣商品、導流到 LINE/官網、品牌曝光?
    - 可投入的時間:每週能拍幾支 Reels、發幾篇輪播?有沒有真人出鏡?
    - 3 個欣賞的帳號(只拿來學結構,不是抄)。
-3. **寫入 `brand.md`**,格式見 `../../templates/brand.md`。
+3. **寫入 `brand.md`**,格式見 `templates/brand.md`。
 4. **產出個人檔案草稿**(見下),給 2~3 個版本讓使用者選。
 5. 問使用者要不要接著跑 `ig-niche-research`(賽道研究)或 `ig-content-calendar`(排內容)。
 
@@ -48,4 +48,4 @@ description: 建立或重做 Instagram 帳號定位檔(brand.md),並優化個人
 
 ## 規則
 - 不替使用者編造經歷、數字、見證。沒有的就留空並標「待補」。
-- 簡介若有療效、收入保證等說法,先提醒風險(可執行 `python3 scripts/caption_lint.py` 檢查)。
+- 簡介若有療效、收入保證等說法,先提醒風險(可執行 `python3 ../ig-caption-linter/scripts/caption_lint.py` 檢查)。

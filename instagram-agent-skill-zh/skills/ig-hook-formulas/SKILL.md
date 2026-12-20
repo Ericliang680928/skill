@@ -77,7 +77,7 @@ description: 26 種 Instagram 中文開場鉤子公式庫(Reels 前 3 秒、輪�
 - [ ] 一句話講完,口說不超過 3 秒、約 12~15 字
 - [ ] 受眾能一眼認出「這是在說我」
 - [ ] 後面的內容**真的會兌現**這個承諾
-- [ ] 沒有誇大、保證、療效字眼(可用 `scripts/caption_lint.py` 檢查文案版)
+- [ ] 沒有誇大、保證、療效字眼(可用 `../ig-caption-linter/scripts/caption_lint.py` 檢查文案版)
 
 ## 搭配
 - 需要整支腳本 → `ig-reels-script`

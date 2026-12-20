@@ -25,7 +25,7 @@ description: 排出 Instagram 內容日曆(週/月):依內容支柱與目標分�
 7. 發佈時間以使用者 Insights 的「粉絲最活躍時間」為準;沒有數據就先試,2~3 週後再依數據調整。
 
 ## 輸出
-用 `../../templates/content-calendar.md` 的表格,每列包含:
+用 `templates/content-calendar.md` 的表格,每列包含:
 
 | 日期 | 格式 | 內容支柱 | 主題 | 鉤子(初稿) | 目標 | 狀態 |
 

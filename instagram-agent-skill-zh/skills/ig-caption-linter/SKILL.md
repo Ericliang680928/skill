@@ -18,7 +18,7 @@ description: 檢查 Instagram 中文文案:鉤子過長、主題標籤過多、�
    # 機器可讀
    python3 scripts/caption_lint.py caption.txt --json
    ```
-   腳本路徑相對於本 skill 套件根目錄(`instagram-agent-skill-zh/scripts/`)。
+   腳本在本 skill 資料夾內:`scripts/caption_lint.py`(相對於本 SKILL.md 所在目錄;請用實際安裝路徑執行)。
 3. 逐條轉述結果,分成**必須修**(錯誤)、**建議修**(警告)、**可參考**(提示)。
 4. 針對每個問題提供改寫範例,並問使用者要不要你直接給修改版。
 5. 修改後再跑一次,確認沒有錯誤。

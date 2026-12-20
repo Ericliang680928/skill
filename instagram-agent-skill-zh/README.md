@@ -24,17 +24,16 @@
 
 ## 安裝
 
-**方式一:複製 skills(最簡單)**
+每個 skill 資料夾都是獨立的(自己的模板與腳本放在資料夾內),直接複製即可:
 ```
 mkdir -p ~/.claude/skills
 cp -r instagram-agent-skill-zh/skills/* ~/.claude/skills/
 ```
-專案專用則複製到 `<專案>/.claude/skills/`。
+專案專用則複製到 `<專案>/.claude/skills/`。重新啟動 Claude Code 後生效。
 
-> 注意:`ig-caption-linter`、`ig-humanizer` 會呼叫 `scripts/caption_lint.py`,模板在 `templates/`。複製 skills 時請一併保留整個 `instagram-agent-skill-zh/` 目錄,並在對話中告訴 Claude 它的位置;或直接在這個資料夾裡執行 `claude`。
+`ig-humanizer` 等 skill 會用到 `ig-caption-linter` 裡的檢查腳本,所以請把 13 個資料夾一起裝。
 
-**方式二:當成 plugin**
-本資料夾含 `.claude-plugin/plugin.json`,可作為本機 plugin 載入(`claude --plugin-dir ./instagram-agent-skill-zh`)。
+也可以當成 plugin 載入:`claude --plugin-dir ./instagram-agent-skill-zh`。
 
 ## 使用
 
@@ -52,9 +51,9 @@ cp -r instagram-agent-skill-zh/skills/* ~/.claude/skills/
 ## 檢查腳本
 
 ```
-python3 scripts/caption_lint.py caption.txt
-python3 scripts/caption_lint.py caption.txt --sponsored   # 業配貼文
-python3 scripts/caption_lint.py caption.txt --json
+python3 skills/ig-caption-linter/scripts/caption_lint.py caption.txt
+python3 skills/ig-caption-linter/scripts/caption_lint.py caption.txt --sponsored   # 業配貼文
+python3 skills/ig-caption-linter/scripts/caption_lint.py caption.txt --json
 ```
 檢查:第一行過長、標籤過多、emoji 過量、AI 腔、標點濫用、高風險用語、業配揭露、CTA、段落過長。僅用標準庫,不連網。
 
@@ -71,9 +70,10 @@ python3 scripts/caption_lint.py caption.txt --json
 ```
 instagram-agent-skill-zh/
 ├── .claude-plugin/plugin.json
-├── skills/            # 13 個 skill,各有 SKILL.md
-├── templates/         # brand.md、對標表、爆款拆解、腳本、輪播、日曆、週報
-├── scripts/caption_lint.py
+├── skills/            # 13 個 skill,各自有 SKILL.md
+│   ├── ig-account-setup/templates/brand.md
+│   ├── ig-caption-linter/scripts/caption_lint.py
+│   └── ...(其餘 skill 的模板放在各自的 templates/)
 ├── LICENSE
 └── README.md
 ```
