@@ -1,0 +1,4 @@
+customer_id,customer_name,line_name,branch,branch_aliases,address,is_default_branch,delivery_days,note
+C001,王記便當,王記便當;王老闆,內湖店,內湖;內湖那間,台北市內湖區範例路1號,yes,一;三;五,要開三聯式發票
+C001,王記便當,王記便當;王老闆,南港店,南港,台北市南港區範例路2號,no,一;三;五,
+C002,小林自助餐,林小姐,本店,,新北市板橋區範例路3號,yes,一;二;三;四;五;六,下午不收貨
