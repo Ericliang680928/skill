@@ -39,3 +39,13 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## brain-to-skill
+
+把資深者腦袋裡「怎麼想」的判斷方法，萃取成一支 AI 會照著跑的 skill：收素材 → 比對方法論與舊成品的落差 → 反問約 3 題 → 寫入退件標準 → 舊案驗算 → 兩輪盲測。
+
+安裝：把 `brain-to-skill/` 複製到 `~/.claude/skills/`。
+
+使用前準備：方法論或 SOP、至少兩份真的交付過的成品（最好附原始數據）、你最常退件的三句話。然後說：
+
+> 用 brain-to-skill 把我做○○的方法做成 skill，素材在這個資料夾。我最常退件的話是：「……」
