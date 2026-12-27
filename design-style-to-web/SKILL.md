@@ -1,12 +1,12 @@
 ---
 name: design-style-to-web
-description: 拆解一個網站或圖片的設計風格（配色、字體、字號、留白、網格、圖片比例、卡片樣式、動畫），整理成明確的 Markdown 設計規則文件，再用這套規則把使用者提供的內容做成強互動的 HTML 網頁。Use when the user gives a URL or screenshot and asks to 拆解設計風格 / 整理設計規則 / 參考某網站的風格做網頁, or to extract a design system from a reference and build a page with it.
+description: 拆解網站或圖片的設計風格（配色、字體、字號、留白、網格、圖片比例、卡片、動畫），整理成 Markdown 設計規則，再用規則把內容做成強互動 HTML 網頁、HTML 簡報／匯報頁或 GSAP 無限輪播作品集；可加入像 PPT 一樣的可視化編輯器，也可把定案風格封裝成可重複使用的 skill。Use when the user asks to 拆解設計風格 / 整理設計規則 / 參考某網站風格做網頁 / 做 HTML 簡報、PPT 作品集輪播 / 讓 HTML 可以直接編輯 / 把這個風格打包成 skill.
 ---
 
 # 設計風格拆解 → 互動網頁
 
 輸入：**參考來源**（網址或圖片），以及（第二步才需要）**網頁內容**。
-輸出：`design-rules.md`，以及 `index.html`。
+輸出：`design-rules.md`、`index.html`，需要時再加可編輯版或封裝好的 skill。
 
 使用者只要規則文件時，做完第一步就停。已有 `design-rules.md` 時，直接從第二步開始。只給參考、沒給內容時，先完成第一步，再問要放什麼內容。
 
@@ -31,14 +31,21 @@ description: 拆解一個網站或圖片的設計風格（配色、字體、字�
 ## 第二步：用規則做網頁
 
 1. 先把內容整理成段落順序：這頁要讓讀者記住或去做的一件事放最前面。不編造數據、評價、客戶名稱；缺的內容留明顯的佔位並告訴使用者。
-2. 做單一 `index.html`，自寫的 CSS 與 JS 內嵌。規則先寫成 `:root` 的 CSS 變數，後面只引用變數。
-3. **互動要服務內容**。依內容挑 2–4 個做到好，例如：切換比較、篩選、可拖曳的時間軸、即時試算、捲動時逐步揭示的說明、可展開的卡片。只有淡入和 hover 不算強互動。
+2. 選起點：匯報或簡報用 `assets/deck-template.html`；作品集輪播用 `assets/carousel-template.html`；其他頁面自己寫。用模板前先讀 `references/pages-and-checks.md`。
+3. 做單一 `index.html`，自寫的 CSS 與 JS 內嵌。規則先寫成 `:root` 的 CSS 變數，後面只引用變數。
+4. **互動要服務內容**。依內容挑 2–4 個做到好，例如：切換比較、篩選、可拖曳的時間軸、即時試算、捲動時逐步揭示的說明、可展開的卡片。只有淡入和 hover 不算強互動。
    需要圖表、3D 或進階動效時，先讀 `references/frontend-libraries.md` 再選 ECharts／Spline／GSAP／Three.js；使用者指定套件就照用。
-4. 必守：
+5. 必守：
    - 鍵盤可操作、焦點看得見；觸控裝置不依賴 hover。
    - 支援 `prefers-reduced-motion`；沒有 JS 或動畫沒觸發時，內容仍看得到。
    - 內文對比至少 4.5:1；手機 390px 寬不出現橫向捲動。
-5. 用瀏覽器實際開啟，桌機（1440）與手機（390）各截圖一次，並逐一操作每個互動、確認 console 無錯誤。對照 `design-rules.md` 修正後再交付。
+6. 執行 `node scripts/check_page.js index.html --shots shots/`，修完所有 ERROR、逐條判斷 WARN；看桌機與手機截圖，逐一操作每個互動，對照 `design-rules.md` 修正後再交付。
+
+## 第三步（需要時）：可視化編輯
+使用者想自己改字、換圖、調位置：`node scripts/add_editor.js index.html`。只對做完並檢查過的頁面執行，不要手寫另一套編輯器。用法與限制見 `references/pages-and-checks.md`；交付時一定要提醒「關閉前先匯出」。
+
+## 第四步（需要時）：封裝成 skill
+使用者確認風格並想重複使用：照 `references/package-style.md` 做。
 
 ## 界線
 - 學的是**風格規則**，不是複製品。不搬用對方的 logo、圖片、文案、專有圖示，也不做成會被誤認為對方官網的頁面。

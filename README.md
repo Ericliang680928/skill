@@ -54,3 +54,25 @@ python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan p
 也可以指定前端套件：ECharts（圖表）、Spline（現成 3D 模型）、GSAP（捲動與拖曳動效）、Three.js（自訂 3D），例如「用 GSAP 做章節轉場、ECharts 做業績圖」。沒指定時會依內容挑選。
 
 參考網站若擋住自動瀏覽，改附截圖即可（數值會是估計值）。
+
+### 更多用法
+
+> - 用我給的作品集圖片，做一個 GSAP 無限循環的橫向輪播，可拖曳、會吸附，雜誌大片風。主標：PPT 作品集。
+> - 用這份大綱和數據，照設計規則做成 HTML 匯報頁。
+> - 在這個 HTML 加入可視化編輯，讓我像改 PPT 一樣改。
+> - 這個風格我確認了，幫我封裝成 skill。
+
+輸出前會自動檢查字體、顏色、間距、圖表樣式和頁面節奏。可視化編輯的修改**不會自動存檔**，關閉分頁前請先匯出。
+
+### 同類 skill 參考
+
+整理自影片〈比PPT更好用！手把手教你从0到1做HTML〉（Xuan酱）的截圖，未逐一安裝測試；安裝前請先看過內容。
+
+| 名稱 | 用途 | GitHub |
+|---|---|---|
+| frontend-slides | 動畫豐富的 HTML 簡報，可由 PPT／PPTX 轉換 | `zarazhangrui/frontend-slides` |
+| huashu-design | 一句話產出發表動畫、App 原型、可編輯 PPT、資訊圖 | `alchaincyf/huashu-design` |
+| guizang-ppt-skill | 單檔橫向翻頁 PPT，雜誌風與瑞士國際主義風 | `op7418/guizang-ppt-skill` |
+| html-ppt-skill | 多主題、多版型、講者模式 | `lewislulu/html-ppt-skill` |
+| taste-skill | 改善排版、字體、動效，減少 AI 味 | `Leonxlnx/taste-skill` |
+| ui-ux-pro-max-skill | UI 風格、配色、字體、圖表與 UX 規則 | `nextlevelbuilder/ui-ux-pro-max-skill` |

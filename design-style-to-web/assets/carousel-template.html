@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>〈作品集名稱〉</title>
+<style>
+/* 預設值只是起點：用 design-rules.md 第 11 節取代 */
+:root{
+  --bg:#141617;--surface:#232628;--ink:#f1f1ec;--muted:#a9aeae;--line:#4a4f51;--accent:#ff6a4d;
+  --font-head:"Noto Serif TC","Songti TC","PMingLiU",serif;--font-body:system-ui,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --fs-display:clamp(40px,8vw,120px);--fs-title:22px;--fs-small:14px;
+  --space-1:8px;--space-2:16px;--space-3:24px;--space-4:40px;--card:min(78vw,640px,88svh);--gap:40px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font-body);overflow-x:hidden}
+main{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:var(--space-4);padding:var(--space-4) 0}
+header,footer{padding:0 var(--space-3)}h1{font:700 var(--fs-display)/1.1 var(--font-head)}header p{color:var(--muted);margin-top:var(--space-1)}
+/* 沒有 GSAP 時是原生橫向捲動 */
+.stage{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--space-3);align-items:center}
+.card{flex:none;width:var(--card);scroll-snap-align:center;background:var(--surface);border:1px solid var(--line)}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--line);-webkit-user-drag:none}
+.card div{padding:var(--space-2)}h2{font:700 var(--fs-title)/1.4 var(--font-head)}.card p{font-size:var(--fs-small);color:var(--muted)}
+.loop .stage{align-self:center;width:100%;display:block;position:relative;overflow:clip;scroll-snap-type:none;padding:0;cursor:grab;touch-action:pan-y;user-select:none}.loop .stage:active{cursor:grabbing}
+.loop .card{position:absolute;top:50%;left:50%;margin-left:calc(var(--card)/-2)}
+footer{display:none;align-items:center;justify-content:space-between}.loop footer{display:flex}
+button{font:inherit;color:inherit;background:none;padding:0 var(--space-1);border:1px solid var(--line);min-width:48px;height:48px;cursor:pointer}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main data-page="carousel">
+  <header><h1>〈作品集名稱〉</h1><p>〈一句說明〉</p></header>
+  <!-- 每件作品一個 article；橫圖 16:9。標題與說明只用使用者提供的資料 -->
+  <section class="stage" aria-label="作品輪播" aria-roledescription="carousel" tabindex="0">
+    <article class="card"><img alt="〈作品一〉" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'/%3E"><div><h2>〈作品一〉</h2><p>〈類型・年份〉</p></div></article>
+    <article class="card"><img alt="〈作品二〉" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'/%3E"><div><h2>〈作品二〉</h2><p>〈類型・年份〉</p></div></article>
+    <article class="card"><img alt="〈作品三〉" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'/%3E"><div><h2>〈作品三〉</h2><p>〈類型・年份〉</p></div></article>
+  </section>
+  <footer><span aria-live="polite"></span><div><button aria-label="上一件">←</button> <button aria-label="下一件">→</button></div></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Draggable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/InertiaPlugin.min.js"></script>
+<script>
+(() => {
+  if (!window.gsap || !window.Draggable || !window.InertiaPlugin) return; // 保留原生捲動
+  gsap.registerPlugin(Draggable, InertiaPlugin);
+  const stage = document.querySelector('.stage'), originals = [...stage.querySelectorAll('.card')];
+  const n = originals.length;
+  if (!n) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('loop');
+  const proxy = document.createElement('div'), label = document.querySelector('footer span');
+  let cards = originals, step = 1, target = 0;
+
+  const x = () => gsap.getProperty(proxy, 'x');
+  const snap = v => Math.round(v / step) * step;
+  function render() {
+    const pos = x(), span = step * cards.length;
+    cards.forEach((c, i) => {
+      const cx = gsap.utils.wrap(-span / 2, span / 2, i * step + pos);
+      const far = Math.min(Math.abs(cx) / step, 1);
+      gsap.set(c, { x: cx, yPercent: -50, scale: 1 - far * .1, opacity: 1 - far * .4 });
+    });
+    const t = `${gsap.utils.wrap(0, n, Math.round(-pos / step)) + 1} / ${n}`;
+    if (label.textContent !== t) label.textContent = t;
+  }
+  function layout() {
+    const index = Math.round(x() / step), gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap'));
+    gsap.killTweensOf(proxy);
+    step = originals[0].offsetWidth + gap;
+    // 複製到足以蓋滿畫面兩側，循環處才不會露出空隙
+    const need = n * Math.max(1, Math.ceil((innerWidth / step + 3) / n));
+    while (cards.length > need) cards.pop().remove();
+    cards = [...cards];
+    while (cards.length < need) {
+      const c = originals[cards.length % n].cloneNode(true);
+      c.setAttribute('aria-hidden', 'true'); c.inert = true;
+      stage.append(c); cards.push(c);
+    }
+    stage.style.height = Math.max(...originals.map(c => c.offsetHeight)) + 'px';
+    target = index * step;
+    gsap.set(proxy, { x: target });
+    render(); drag.update();
+  }
+  const go = d => { // 連按時從目標位置累加
+    target = snap(target) + d * -step;
+    gsap.to(proxy, { x: target, duration: reduce ? 0 : .7, ease: 'power3.out', overwrite: true, onUpdate: render, onComplete: () => drag.update() });
+  };
+  const [drag] = Draggable.create(proxy, {
+    type: 'x', trigger: stage, inertia: true, snap: { x: snap }, minDuration: .3, maxDuration: 1.2,
+    onPress() { gsap.killTweensOf(proxy); this.update(); },
+    onDrag: render, onThrowUpdate: render,
+    onRelease() { if (!this.isThrowing) { target = x(); go(0); } },
+    onDragEnd() { target = this.endX; }, onThrowComplete: () => { target = x(); render(); },
+  });
+  const [prev, next] = document.querySelectorAll('footer button');
+  prev.onclick = () => go(-1); next.onclick = () => go(1);
+  stage.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(d); } });
+  addEventListener('resize', layout);
+  document.fonts.ready.then(layout); addEventListener('load', layout); layout();
+})();
+</script>
+</body>
+</html>
