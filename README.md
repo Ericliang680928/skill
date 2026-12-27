@@ -39,3 +39,18 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## design-style-to-web
+
+給 Claude Code 一個網站或圖片，它會拆解設計風格（配色、字體、字號、留白、網格、圖片比例、卡片、動畫），整理成 `design-rules.md`，再用這套規則把你的內容做成強互動的 `index.html`。
+
+安裝：把 `design-style-to-web/` 複製到 `~/.claude/skills/`。拆解網址需要 Node.js 與 Playwright（`npm i playwright && npx playwright install chromium`）；只用圖片則不需要。
+
+使用：
+
+> 1. 用 design-style-to-web 拆解 https://example.com 的設計風格，整理成規則文件。
+> 2. 基於這份 `內容.md`，用整理好的設計規則做一個 HTML 網頁，強互動性。
+
+也可以指定前端套件：ECharts（圖表）、Spline（現成 3D 模型）、GSAP（捲動與拖曳動效）、Three.js（自訂 3D），例如「用 GSAP 做章節轉場、ECharts 做業績圖」。沒指定時會依內容挑選。
+
+參考網站若擋住自動瀏覽，改附截圖即可（數值會是估計值）。
