@@ -1,34 +1,35 @@
 ---
 name: lottery-draw
-description: 製作「隨機抽獎」網頁 Artifact：使用者貼上名單、指定抽出人數（預設 10），按鈕後以密碼學亂數公平抽出得獎者，含滾動動畫、去重複、複製得獎名單。預設套用苗栗IMC 第15屆 CI（珍珠白＋香檳金＋深灰，社徽＋屆徽）。當使用者說「抽獎」、「抽籤」、「隨機抽出 N 位」、「做抽獎程式」、「lottery」時使用。
+description: 苗栗IMC 第15屆「抽獎公版」：貼上名單、一次抽一位、全螢幕結果視窗（登機證動畫）、公平隨機。已含社徽、屆徽（ART & ACTION）、第15屆 CI。每場活動只改 CONFIG。當使用者說「抽獎」、「抽籤」、「隨機抽出 N 位」、「做抽獎頁」、「lottery」時使用。
 ---
 
-# 隨機抽獎 Artifact
+# 苗栗IMC 第15屆 抽獎公版
 
-範本在 `assets/lottery.html`（單檔 HTML，已含樣式與腳本）。用 Artifact 工具發布。
+公版在 `template/`（`index.html` 加 `assets/`：`imc-logo.png` 社徽、`15th-logo.png` 屆徽、`globe.jpg` 頁尾圖）。已發布的範例頁：https://ericliang680928.github.io/IMC/Miaoli/15th/Lottery/ （月例會「社友福利驚喜包」場）。
 
-## 流程
+## 每場活動怎麼用
 
-1. 向使用者確認（沒說就用預設）：**抽出人數**（預設 10）、**頁面標題**（預設「苗栗IMC 15屆 抽獎」）、是否已有**名單**。
-2. 複製 `assets/lottery.html` 到暫存目錄修改，再發布；更新同一個頁面時用同一路徑或 `edits`。
-   - 有名單：把 `SAMPLE` 陣列（腳本開頭）換成使用者的名單，並刪除頁面上的「目前是範例名單」提示（`#sampleNote`）。名單屬個資，只放進使用者自己的私人頁面。
-   - 沒名單：保留範例姓名（頁面已標示為範例），請使用者貼上真實名單。
-   - 抽出人數：改 `<input id="num" ... value="10">` 的 `value`。
-   - 標題：同步改 `<title>` 與 `<h1>`。
-3. 發布時 `icon: "dice"`；`description` 用一句話說明用途。標題固定用使用者指定的名稱。
-4. 發布後告訴使用者連結，並說明頁面預設為私人，要給別人用需從 Share 選單分享。
+1. 複製 `template/` 整個資料夾，改 `index.html` 裡 `<script>` 開頭的 **`CONFIG`**，其餘不用動：
+   - 標題文字：`kicker`／`kickerEm`／`titleRed`／`titleNavy`／`ribbon`
+   - `gifts`（獎品清單）、`facts`（日期等資訊卡，`{k}` 會換成抽出人數）
+   - `photos`（0–3 張獎品照，放進 `assets/`；沒有就留空，頁首自動改單欄）
+   - `prizeName`、`passFrom`（登機證文字）、`help`、`count`（預設人數）、`names`（預填名單，空陣列則用範例名單）
+2. 發布：整個資料夾放到 GitHub Pages（例如 `IMC/Miaoli/15th/Lottery/`），或用 Artifact 工具以多檔方式發布。
+3. 活動專屬照片與社群分享圖（og:image）不放在公版，每場自己加。
 
-## 抽獎邏輯（不要改弱）
+## 不要改弱的抽獎邏輯
 
-- 亂數用 `crypto.getRandomValues`，以拒絕取樣避免取餘偏差，再做 Fisher–Yates 部分洗牌，所以每人機率相同、不重複中獎。不要換成 `Math.random()`。
-- 名單以換行、逗號、頓號、分號分隔；預設去重複（可取消勾選）。
-- 人數超過名單、名單為空、人數小於 1 時顯示提醒並停用按鈕。
-- 動畫尊重 `prefers-reduced-motion`；複製按鈕在剪貼簿被拒時改用 `execCommand` 後備。
+- 亂數用 `crypto.getRandomValues`，拒絕取樣避免取餘偏差，一次抽一位並從名單移除，所以機率相同、不重複中獎。不要換成 `Math.random()`。
+- 抽到一半會鎖住名單；「重新開始」要按兩次確認。
+- 動畫尊重 `prefers-reduced-motion`；複製按鈕在剪貼簿被拒時改用 `execCommand`。
 
-## 苗栗IMC 第15屆 CI（預設外觀）
+## CI 與規則（苗栗IMC 第15屆）
 
-- 配色：珍珠白底 `#efefef`、香檳金 `#b08d4f`（亮部 `#dcb481`）、深灰字 `#535353`；深色模式已定義。
-- 頁首：左側**社徽**（`苗栗IMC-logo.png`，紅藍圓徽）＋藍色（`#1c2c60`）全銜「社團法人苗栗縣國際工商經營研究社」；右側**屆徽**（`logo.png`，金色 15＋ART & ACTION）；屆主題「藝術共感・行動共創」。
-- 範本目前頁首用**文字**代替 Logo（`#orgLogo`、`#themeLogo`）。拿到 Logo 檔後：把兩張 PNG 轉成 base64 data URI，以 `<img>` 放進這兩個容器（社徽 `<img>` 放在 `.orgname` 前面，屆徽換掉 `#themeLogo` 內文字），`alt` 寫明名稱。CSP 只允許 data: 圖片，不能引用外部網址。
-- Logo 檔在使用者電腦的 `D:\AI專用\社團活動\IMC-15th\CI\`，雲端環境讀不到；請使用者直接上傳，或用 Remote Control 分享資料夾。不要自行繪製或仿製 Logo。
-- 非苗栗IMC 的場合：把 `:root` 的色票與頁首文字換成對方的識別即可。
+- 社徽（紅藍圓徽）配藍色（`#1c2c60`）全銜放左，屆徽放右；屆主題「藝術共感・行動共創」。
+- 珍珠白、香檳金（`#c5a366`／`#dcb481`）、深藍；深色模式已定義。
+- Logo 請用 `assets/` 內的正式檔，不要自行繪製或仿製。
+- 名單屬個資，名單只留在使用者瀏覽器，不要寫進公開網址或公版檔案。
+
+## 待做：名單輸入後台
+
+規劃為 `admin.html`（貼名單／匯入、預覽重複與空白行、設定本場 CONFIG），前台 `index.html` 只留抽獎。名單存放方式待使用者決定：A 只存本機 localStorage（預設建議）或 C 接 Supabase 登入。GitHub Pages 無伺服器，單靠網頁無法真正限制管理員進入。
