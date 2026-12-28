@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>苗栗IMC 15屆 抽獎後台</title>
+<link rel="icon" type="image/png" href="assets/imc-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root {
+  --pearl: #f3f1ec; --paper: #ffffff; --ink: #1b2347; --muted: #58628a; --navy: #1c2c60; --red: #cf2233;
+  --sun: #f6b60b; --gold: #c5a366; --line: #d3dcec; --field: #f4f7fc; --sky: #dcebfa;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pearl: #0b1230; --paper: #172050; --ink: #ecebf3; --muted: #a3add0; --navy: #aebdf3; --red: #ff6573;
+    --sun: #ffc83d; --gold: #e3bd7a; --line: #2b3870; --field: #101845; --sky: #15235a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --pearl: #0b1230; --paper: #172050; --ink: #ecebf3; --muted: #a3add0; --navy: #aebdf3; --red: #ff6573;
+  --sun: #ffc83d; --gold: #e3bd7a; --line: #2b3870; --field: #101845; --sky: #15235a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--pearl); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: 40px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 18px; }
+.top { background: linear-gradient(180deg, var(--sky), var(--pearl)); padding-block: 16px 20px; }
+.brand { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.org { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.org img { height: 52px; width: auto; }
+.orgname { color: var(--navy); font-weight: 700; line-height: 1.3; }
+.orgname small { display: block; font-weight: 400; font-size: .7rem; letter-spacing: .04em; }
+.theme img { height: 72px; width: auto; display: block; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-block: 22px 14px; }
+h1 { margin: 0; font-size: 1.6rem; font-weight: 900; color: var(--navy); }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+button { font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 18px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+button.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 900; padding: 10px 24px; box-shadow: 0 10px 22px -12px rgba(207,34,51,.75); }
+button.sm { padding: 5px 14px; font-size: .9rem; }
+button.danger { color: var(--red); border-color: var(--red); }
+button.link { border: 0; background: none; padding: 2px 4px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; }
+
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 12px 30px -18px rgba(28,44,96,.45); }
+.item h2 { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--navy); overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: .92rem; margin-top: 2px; }
+.meta b { color: var(--red); font-weight: 900; }
+.urlrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed var(--line); padding-top: 10px; }
+.urlrow code { flex: 1 1 260px; min-width: 0; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ops { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+a.btn { display: inline-block; text-decoration: none; font: inherit; font-size: .9rem; border-radius: 999px; padding: 5px 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+a.btn:hover { border-color: var(--muted); }
+.empty { text-align: center; color: var(--muted); background: var(--paper); border: 1px dashed var(--line); border-radius: 14px; padding: 36px 18px; }
+.tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 18px; color: var(--muted); font-size: .9rem; }
+.note { color: var(--muted); font-size: .85rem; margin: 14px 0 0; }
+.toast { color: var(--muted); font-size: .9rem; min-height: 1.4em; }
+
+dialog.edit { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 16px; padding: 0; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
+dialog.edit::backdrop { background: rgba(6,10,32,.6); }
+.dbox { display: grid; gap: 14px; padding: 22px; }
+.dbox h2 { margin: 0; font-size: 1.25rem; font-weight: 900; color: var(--navy); }
+.fld { display: grid; gap: 4px; }
+.fld > span { font-weight: 700; font-size: .92rem; }
+.fld small { color: var(--muted); font-weight: 400; }
+input[type=text], input[type=number], textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); font: inherit; }
+textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stats { color: var(--muted); font-size: .9rem; }
+.stats b { color: var(--navy); }
+.stats .dup { color: var(--red); font-weight: 700; }
+.err { color: #c0392b; min-height: 1.3em; margin: 0; font-size: .92rem; }
+.foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+.foot .left { margin-right: auto; }
+@media (max-width: 640px) { .item { grid-template-columns: minmax(0, 1fr); } .ops { justify-content: flex-start; } .two { grid-template-columns: 1fr; } .theme img { height: 56px; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <header class="brand">
+    <div class="org"><img src="assets/imc-logo.png" width="256" height="256" alt="苗栗IMC 社徽">
+      <div class="orgname">社團法人苗栗縣國際工商經營研究社<small>INTERNATIONAL MANAGEMENT COUNCIL of Miaoli</small></div></div>
+    <div class="theme"><img src="assets/15th-logo.png" width="560" height="492" alt="第15屆 藝術共感・行動共創 ART &amp; ACTION"></div>
+  </header>
+</div></div>
+
+<main class="wrap">
+  <div class="head">
+    <div><h1>抽獎後台</h1><p class="sub">每一組抽獎有自己的網址，資訊組把各組網址各開一個畫面就可以。</p></div>
+    <button type="button" class="primary" id="add">＋ 新增抽獎</button>
+  </div>
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden>還沒有抽獎。按右上角「新增抽獎」，例如「準時獎」「特殊獎一」。</div>
+  <div class="tools">
+    <button type="button" class="sm" id="export">匯出備份</button>
+    <button type="button" class="sm" id="importBtn">匯入備份</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <span class="toast" id="toast" role="status"></span>
+  </div>
+  <p class="note">名單只存在這台電腦的瀏覽器，不會上傳。簡短網址只能在這台電腦開；要在別台電腦開，請複製「完整網址」，名單包含在網址 # 後面，不會送到任何伺服器，請只傳給資訊組。清除瀏覽器資料前請先匯出備份。</p>
+</main>
+
+<dialog class="edit" id="dlg" aria-labelledby="dTitle">
+  <form class="dbox" id="form" method="dialog" novalidate>
+    <h2 id="dTitle">新增抽獎</h2>
+    <label class="fld"><span>抽獎名稱 <small>例如：準時獎、特殊獎一</small></span><input type="text" id="fName" maxlength="20" autocomplete="off"></label>
+    <div class="two">
+      <label class="fld"><span>獎品名稱</span><input type="text" id="fPrize" maxlength="30" autocomplete="off" placeholder="例如：3合1好禮包"></label>
+      <label class="fld"><span>抽出人數</span><input type="number" id="fCount" min="1" value="10"></label>
+    </div>
+    <label class="fld"><span>日期或說明 <small>選填，會顯示在抽獎頁</small></span><input type="text" id="fNote" maxlength="30" autocomplete="off" placeholder="例如：11/25 月例會"></label>
+    <label class="fld"><span>參加名單 <small>每行一位，也可以用逗號分隔</small></span><textarea id="fNames" spellcheck="false"></textarea></label>
+    <p class="stats" id="stats"></p>
+    <p class="err" id="err" role="alert"></p>
+    <div class="foot">
+      <span class="left" id="delWrap" hidden><button type="button" class="link" id="del">刪除這組抽獎</button></span>
+      <button type="button" id="cancel">取消</button>
+      <button type="submit" class="primary" id="save">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="store.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var dlg = $('dlg'), editing = null, armTimer = 0;
+  var base = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+
+  function parseNames(text) { return text.split(/[\n,，、;；\t]+/).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function say(t) { $('toast').textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { $('toast').textContent = ''; }, 3500); }
+  function shortUrl(o) { return base + 'index.html?id=' + o.id; }
+  function fullUrl(o) { return base + 'index.html#d=' + LotteryStore.encode(o); }
+
+  function copy(text, label) {
+    var done = function () { say('已複製' + label); };
+    var fb = function () { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
+  }
+
+  function render() {
+    var all = LotteryStore.list(), ul = $('list');
+    ul.innerHTML = '';
+    $('empty').hidden = all.length > 0;
+    all.forEach(function (o) {
+      var li = document.createElement('li'); li.className = 'item';
+      var left = document.createElement('div');
+      var h = document.createElement('h2'); h.textContent = o.name; left.appendChild(h);
+      var m = document.createElement('div'); m.className = 'meta';
+      [['獎品', o.prizeName], ['抽出', null], ['名單', o.names.length + ' 人']].forEach(function (r) {
+        var sp = document.createElement('span');
+        if (r[0] === '抽出') { sp.appendChild(document.createTextNode('抽出 ')); var b = document.createElement('b'); b.textContent = o.count + ' 名'; sp.appendChild(b); }
+        else sp.textContent = r[0] + '：' + r[1];
+        m.appendChild(sp);
+      });
+      if (o.note) { var n = document.createElement('span'); n.textContent = o.note; m.appendChild(n); }
+      left.appendChild(m);
+      var ops = document.createElement('div'); ops.className = 'ops';
+      var open = document.createElement('a'); open.className = 'btn'; open.href = shortUrl(o); open.target = '_blank'; open.rel = 'noopener'; open.textContent = '開啟';
+      var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'sm'; edit.textContent = '修改';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'sm danger'; del.textContent = '刪除';
+      edit.addEventListener('click', function () { openEdit(o); });
+      del.addEventListener('click', function () { openEdit(o, true); });
+      ops.appendChild(open); ops.appendChild(edit); ops.appendChild(del);
+      var ur = document.createElement('div'); ur.className = 'urlrow';
+      var code = document.createElement('code'); code.textContent = shortUrl(o); code.title = shortUrl(o);
+      var c1 = document.createElement('button'); c1.type = 'button'; c1.className = 'sm'; c1.textContent = '複製簡短網址';
+      var c2 = document.createElement('button'); c2.type = 'button'; c2.className = 'sm'; c2.textContent = '複製完整網址（含名單）';
+      c1.addEventListener('click', function () { copy(shortUrl(o), '簡短網址'); });
+      c2.addEventListener('click', function () { copy(fullUrl(o), '完整網址'); });
+      ur.appendChild(code); ur.appendChild(c1); ur.appendChild(c2);
+      li.appendChild(left); li.appendChild(ops); li.appendChild(ur); ul.appendChild(li);
+    });
+  }
+
+  function stats() {
+    var list = parseNames($('fNames').value), seen = {}, dup = 0;
+    list.forEach(function (n) { if (seen[n]) dup++; else seen[n] = 1; });
+    var el = $('stats'); el.textContent = '';
+    var b = document.createElement('b'); b.textContent = (list.length - dup); el.appendChild(document.createTextNode('名單 ')); el.appendChild(b); el.appendChild(document.createTextNode(' 人'));
+    if (dup) { var d = document.createElement('span'); d.className = 'dup'; d.textContent = '　有 ' + dup + ' 個重複姓名，儲存時會自動移除'; el.appendChild(d); }
+  }
+
+  function disarm() { clearTimeout(armTimer); $('del').textContent = '刪除這組抽獎'; $('del').classList.remove('danger'); }
+  function openEdit(o, askDelete) {
+    editing = o || null; disarm();
+    $('dTitle').textContent = o ? '修改抽獎' : '新增抽獎';
+    $('fName').value = o ? o.name : ''; $('fPrize').value = o ? o.prizeName : '';
+    $('fCount').value = o ? o.count : 10; $('fNote').value = o ? o.note : '';
+    $('fNames').value = o ? o.names.join('\n') : '';
+    $('err').textContent = ''; $('delWrap').hidden = !o; stats();
+    dlg.showModal();
+    if (askDelete) { $('del').focus(); $('err').textContent = '要刪除請按左下角「刪除這組抽獎」兩次。'; } else $('fName').focus();
+  }
+  $('add').addEventListener('click', function () { openEdit(null); });
+  $('cancel').addEventListener('click', function () { dlg.close(); });
+  $('fNames').addEventListener('input', stats);
+  $('del').addEventListener('click', function () {
+    if (!editing) return;
+    if (!$('del').classList.contains('danger')) {
+      $('del').classList.add('danger'); $('del').textContent = '再按一次確認刪除「' + editing.name + '」';
+      armTimer = setTimeout(disarm, 5000); return;
+    }
+    LotteryStore.remove(editing.id); dlg.close(); render(); say('已刪除');
+  });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var names = parseNames($('fNames').value), seen = {}, uniq = [];
+    names.forEach(function (n) { if (!seen[n]) { seen[n] = 1; uniq.push(n); } });
+    var count = parseInt($('fCount').value, 10);
+    if (!$('fName').value.trim()) { $('err').textContent = '請輸入抽獎名稱。'; return; }
+    if (!(count >= 1)) { $('err').textContent = '抽出人數至少是 1。'; return; }
+    if (!uniq.length) { $('err').textContent = '請輸入名單。'; return; }
+    if (count > uniq.length) { $('err').textContent = '抽出人數 (' + count + ') 超過名單人數 (' + uniq.length + ')。'; return; }
+    var saved = LotteryStore.save({ id: editing ? editing.id : null, name: $('fName').value, prizeName: $('fPrize').value, count: count, note: $('fNote').value, names: uniq });
+    if (!saved) { $('err').textContent = '儲存失敗：瀏覽器不允許儲存資料（可能是無痕模式）。'; return; }
+    dlg.close(); render(); say('已儲存「' + saved.name + '」');
+  });
+
+  $('export').addEventListener('click', function () {
+    var data = JSON.stringify({ app: 'imc15-lottery', version: 1, lotteries: LotteryStore.list() }, null, 2);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    a.download = 'imc15-lottery-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+    say('如果沒有下載，請改用「複製完整網址」保存。');
+  });
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.lotteries)) throw new Error('bad');
+        var cur = LotteryStore.list().filter(function (x) { return !d.lotteries.some(function (y) { return y.id === x.id; }); });
+        LotteryStore.replaceAll(cur.concat(d.lotteries)); render(); say('已匯入 ' + d.lotteries.length + ' 組抽獎');
+      } catch (e) { say('匯入失敗：這不是有效的備份檔。'); }
+    };
+    r.readAsText(f); this.value = '';
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -126,6 +126,8 @@ img { max-width: 100%; }
 .hero.noshots { grid-template-columns: minmax(0, 1fr); }
 .hero.noshots .copy { max-width: 720px; }
 .gifts:empty, .ribbon:empty, .tag:empty { display: none; }
+.managed .panel[aria-label="名單"] { display: none; }
+.managed .draw { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin-inline: auto; }
 .shot figcaption {
   position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.94); color: #1c2c60;
   font-weight: 700; font-size: .85rem; line-height: 1.2; padding: .3em .85em; border-radius: 999px;
@@ -459,6 +461,7 @@ button.link.armed { color: var(--red); font-weight: 700; }
   </div>
 </dialog>
 
+<script src="store.js"></script>
 <script>
 /* ===================== 公版設定：每場活動只改這一段 =====================
    其餘版面、抽獎邏輯、動畫都不用動。圖片放在 assets/ 資料夾。 */
@@ -490,6 +493,26 @@ var CONFIG = {
   names: []                              // 預先放入的名單；留空陣列則顯示範例名單
 };
 /* ===================== 設定結束 ===================== */
+
+/* ---- 由後台管理的抽獎：index.html?id=xxxx 或 index.html#d=（完整網址） ----
+   沒帶參數就用上面的 CONFIG（單場獨立模式）。 */
+(function () {
+  var q = new URLSearchParams(location.search), id = q.get('id'), h = (location.hash.match(/^#d=(.+)$/) || [])[1];
+  var item = null;
+  if (h && window.LotteryStore) item = LotteryStore.decode(h);
+  else if (id && window.LotteryStore) item = LotteryStore.get(id);
+  if (!h && !id) return;
+  document.documentElement.classList.add('managed');
+  if (!item) { CONFIG.missing = true; CONFIG.names = []; return; }
+  CONFIG.kicker = '苗栗IMC'; CONFIG.kickerEm = '第15屆';
+  CONFIG.titleRed = item.name; CONFIG.titleNavy = '抽獎';
+  CONFIG.ribbon = ''; CONFIG.gifts = [];
+  CONFIG.facts = [{ icon: 'gift', big: item.prizeName, sub: '現場抽出', mark: '{k} 名' }];
+  if (item.note) CONFIG.facts.unshift({ icon: 'cal', big: item.note, sub: '' });
+  CONFIG.photos = []; CONFIG.prizeName = item.prizeName; CONFIG.count = item.count; CONFIG.names = item.names;
+  document.title = item.name + '｜苗栗IMC 15屆 抽獎';
+})();
+
 (function () {
   var SAMPLE = [];
   var surnames = ['陳','林','黃','張','李','王','吳','劉','蔡','楊','許','鄭','謝','郭','洪','曾','邱','廖','賴','徐'];
@@ -509,7 +532,7 @@ var CONFIG = {
   var sess = null;
 
   if (CONFIG.names && CONFIG.names.length) { names.value = CONFIG.names.join('\n'); $('sampleNote').hidden = true; }
-  else names.value = SAMPLE.join('\n');
+  else if (!document.documentElement.classList.contains('managed')) names.value = SAMPLE.join('\n');
   numEl.value = CONFIG.count || 10;
 
   // ---------- 依 CONFIG 組出頁首與固定文字 ----------
@@ -589,7 +612,8 @@ var CONFIG = {
     if (c) { list = c.pool; k = c.k; }
     else {
       list = parse(); k = parseInt(numEl.value, 10);
-      if (!list.length) msg = '請先輸入名單。';
+      if (CONFIG.missing) msg = '找不到這個抽獎設定。請回後台複製「完整網址」，或在建立抽獎的同一台電腦開啟。';
+      else if (!list.length) msg = '請先輸入名單。';
       else if (!(k >= 1)) msg = '抽出人數至少是 1。';
       else if (k > list.length) msg = '抽出人數 (' + k + ') 超過名單人數 (' + list.length + ')。';
     }
@@ -601,6 +625,7 @@ var CONFIG = {
     $('readyMain').textContent = c ? '已抽出 ' + got + ' / ' + k + ' 位' : '準備好了嗎？';
     $('readySub').textContent = c ? '接下來抽第 ' + (got + 1) + ' 位，名單還剩 ' + list.length + ' 人'
                                   : '名單 ' + list.length + ' 人，一次抽一位，共 ' + (k >= 1 ? k : 0) + ' 位';
+    if (msg && document.documentElement.classList.contains('managed')) $('readySub').textContent = msg;
     drawBtn.textContent = drawBar.textContent = c ? '繼續抽第 ' + (got + 1) + ' 位' : '開始抽獎';
     warn.textContent = msg;
     names.disabled = numEl.disabled = dedupe.disabled = clearBtn.disabled = !!c || busy;
