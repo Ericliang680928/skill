@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>苗栗IMC 15屆 抽獎後台</title>
+<meta name="claude:search" content="苗栗IMC 第15屆抽獎的後台清單。可以新增多組抽獎（例如準時獎、特殊獎），每組設定獎品、人數與名單，並取得各自獨立的抽獎網址。也可說是抽獎管理、抽籤設定。">
 <link rel="icon" type="image/png" href="assets/imc-logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -93,7 +94,7 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
 
 <main class="wrap">
   <div class="head">
-    <div><h1>抽獎後台</h1><p class="sub">每一組抽獎有自己的網址，資訊組把各組網址各開一個畫面就可以。</p></div>
+    <div><h1>抽獎後台</h1><p class="sub"><a href="index.html">回抽獎頁</a></p><p class="sub">每一組抽獎有自己的網址，資訊組把各組網址各開一個畫面就可以。</p></div>
     <button type="button" class="primary" id="add">＋ 新增抽獎</button>
   </div>
   <ul class="list" id="list"></ul>
@@ -136,7 +137,8 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
 
   function parseNames(text) { return text.split(/[\n,，、;；\t]+/).map(function (s) { return s.trim(); }).filter(Boolean); }
   function say(t) { $('toast').textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { $('toast').textContent = ''; }, 3500); }
-  function shortUrl(o) { return base + 'index.html?id=' + o.id; }
+  function shortHref(o) { return 'index.html#lot-' + o.id; }
+  function shortUrl(o) { return base + shortHref(o); }
   function fullUrl(o) { return base + 'index.html#d=' + LotteryStore.encode(o); }
 
   function copy(text, label) {
@@ -163,7 +165,7 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
       if (o.note) { var n = document.createElement('span'); n.textContent = o.note; m.appendChild(n); }
       left.appendChild(m);
       var ops = document.createElement('div'); ops.className = 'ops';
-      var open = document.createElement('a'); open.className = 'btn'; open.href = shortUrl(o); open.target = '_blank'; open.rel = 'noopener'; open.textContent = '開啟';
+      var open = document.createElement('a'); open.className = 'btn'; open.href = shortHref(o); open.target = '_blank'; open.rel = 'noopener'; open.textContent = '開啟';
       var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'sm'; edit.textContent = '修改';
       var del = document.createElement('button'); del.type = 'button'; del.className = 'sm danger'; del.textContent = '刪除';
       edit.addEventListener('click', function () { openEdit(o); });
@@ -226,10 +228,13 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
 
   $('export').addEventListener('click', function () {
     var data = JSON.stringify({ app: 'imc15-lottery', version: 1, lotteries: LotteryStore.list() }, null, 2);
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    a.download = 'imc15-lottery-backup.json'; document.body.appendChild(a); a.click(); a.remove();
-    say('如果沒有下載，請改用「複製完整網址」保存。');
+    try {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = 'imc15-lottery-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {}
+    // 有些環境不允許下載，所以同時複製一份備份內容到剪貼簿
+    copy(data, '備份內容（可貼到記事本存檔）');
   });
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', function () {
