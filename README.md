@@ -39,3 +39,7 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## my-cfo
+
+「我的帳房」：個人＋一家公司的記帳 App，資料只存在自己的裝置。說明見 [my-cfo/README.md](my-cfo/README.md)。
