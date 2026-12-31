@@ -1,0 +1,11 @@
+# 由 tests/csp.js 產生，請不要手動修改
+[build]
+  publish = "."
+  command = ""
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'sha256-0RgikovJ0lxiHt4FjtzzdhMZ5aVWNDT+fVEt2UoI7g4=' 'sha256-aAgHwPv8JOiFieJvZmGPeWWT0BCGwnlIV/P4MktHe5s='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

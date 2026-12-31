@@ -22,3 +22,9 @@
 - 計算邏輯在 `<script id="core">`，不碰畫面。測試：`node my-cfo/tests/core.test.js`
 - 只存原始交易；報表和「代墊公司」這類私帳往來都是即時推算，不另外存。
 - `icons/`、`sw.js`、`manifest.webmanifest` 只在放上網址時使用。
+
+## 部署
+- 網址：https://my-ledger-room-7k3.netlify.app/ （Netlify 專案 `my-ledger-room-7k3`）
+- 只上傳 `index.html`、`sw.js`、`manifest.webmanifest`、`netlify.toml`、`icons/`。不會隨 git push 自動更新。
+- 改過 `index.html` 後要先執行 `node my-cfo/tests/csp.js`，否則新程式會被安全設定擋住、畫面空白。
+- 不要更換網址：帳本跟著網址走，換網址前要先備份再還原。
