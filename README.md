@@ -39,3 +39,22 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## hf-model-finder(抱抱臉找模型)
+
+說你想做什麼,它到 Hugging Face 找開源模型、判斷電腦跑不跑得動、查能不能商用,並給一行 Ollama 安裝指令。
+
+### 安裝
+把 `hf-model-finder/` 複製到 `~/.claude/skills/`(全域)或 `<專案>/.claude/skills/`。只需要 `python3`;要跑模型再裝 [Ollama](https://ollama.com/download)。執行環境必須能連到 `huggingface.co`。
+
+### 使用
+> 幫我找一個能在我電腦上做中文摘要、可以商用的模型。我的記憶體 16 GB,顯卡 8 GB。
+
+### 手動指令
+```
+python3 hf-model-finder/scripts/hf_find.py hardware
+python3 hf-model-finder/scripts/hf_find.py search qwen --ram 16 --vram 8 --commercial
+python3 hf-model-finder/scripts/hf_find.py check 作者/模型名 --ram 16 --unified
+python3 hf-model-finder/scripts/hf_find.py spaces "image to video"
+python3 hf-model-finder/scripts/test_hf_find.py   # 離線測試
+```
