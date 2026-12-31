@@ -1,0 +1,237 @@
+import * as THREE from 'three';
+import { placeholder } from '/placeholders.js';
+
+const cfg = await (await fetch('/config.json')).json();
+const media = await (await fetch('/media.json')).json(); // [{frames:[url...]}]
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9), DUR = 9;
+const FONT = '"Noto Sans TC Variable"';
+await Promise.all([900, 500].map(w => document.fonts.load(`${w} 80px ${FONT}`,
+  `0123456789月 ${cfg.year}${cfg.topText}${cfg.nextYear}${cfg.nextTopText}`)));
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const inOut = k => k * k * k * (k * (k * 6 - 15) + 10);
+const outExpo = k => k >= 1 ? 1 : 1 - 2 ** (-10 * k);
+const outBack = k => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+let seed = 20261; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('cannot load ' + src)); i.src = src; });
+const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: false });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.autoClear = false;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the final shader encodes sRGB itself
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#050608');
+const FOV = 50, TAN = Math.tan(FOV * Math.PI / 360);
+const cam = new THREE.PerspectiveCamera(FOV, W / H, .05, 40);
+
+// ---------- room ----------
+const std = (color, roughness = .8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const box = (w, h, d, m, x, y, z, parent = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+box(12, 5, .1, std('#6b7076', .95), 0, 2.5, -.05);
+box(.1, 5, 9, std('#5a5e64', .95), 2.5, 2.5, 4.4);
+const [fc, fg] = canvas2d(1024, 1024);
+for (let r = 0; r < 12; r++) for (let x = -(r % 3) * 120; x < 1024; x += 380) { const l = 20 + rnd() * 9; fg.fillStyle = `hsl(24 42% ${l}%)`; fg.fillRect(x, r * 85.4, 378, 84); fg.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 5; k++) fg.fillRect(x, r * 85.4 + rnd() * 84, 378, 1.5); }
+const floorTex = new THREE.CanvasTexture(fc); floorTex.colorSpace = THREE.SRGBColorSpace; floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(4, 3); floorTex.anisotropy = 8;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 9), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 }));
+floor.rotation.x = -Math.PI / 2; floor.position.z = 4.4; floor.receiveShadow = true; scene.add(floor);
+box(2.6, .02, 1.7, std('#8d877c', 1), 0, .01, 1.5);
+const slat = std('#6a4229', .7); // wooden slats either side of the monitor
+const slats = new THREE.InstancedMesh(new THREE.BoxGeometry(.045, 4.6, .05), slat, 90); let si = 0;
+for (let x = -3.6; x < -.62 && si < 60; x += .075) slats.setMatrixAt(si++, new THREE.Matrix4().makeTranslation(x, 2.3, .03));
+for (let x = 1.0; x < 2.4 && si < 90; x += .075) slats.setMatrixAt(si++, new THREE.Matrix4().makeTranslation(x, 2.3, .03));
+slats.count = si; slats.castShadow = slats.receiveShadow = true; scene.add(slats);
+const wood = std('#7a4a2a', .5), black = std('#14151a', .5), white = std('#d8d6d0', .7);
+box(2.3, .05, .75, wood, 0, .74, .5); box(.05, .72, .65, black, -1.05, .36, .5); box(.05, .72, .65, black, 1.05, .36, .5);
+box(1.2, .06, .22, wood, 0, .84, .24);
+for (let k = 0; k < 3; k++) { box(.46, .2, .5, white, .74, .14 + k * .21, .5); box(.12, .015, .02, black, .74, .19 + k * .21, .76); }
+box(.44, .02, .15, white, -.05, .775, .7); box(.07, .025, .11, black, .32, .778, .7);
+const plant = new THREE.Group(); plant.position.set(-.98, .765, .42); scene.add(plant);
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(.075, .055, .13, 24), white); pot.position.y = .065; pot.castShadow = true; plant.add(pot);
+for (let k = 0; k < 15; k++) { const leaf = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), std('#3f7a4c', .8)); leaf.scale.set(.35, 1.4, .12); const a = k * 2.4; leaf.position.set(Math.cos(a) * .055, .2 + rnd() * .1, Math.sin(a) * .055); leaf.rotation.set(Math.sin(a) * .7, a, -Math.cos(a) * .7); plant.add(leaf); }
+// table lamp
+const lampCol = new THREE.Color(cfg.lamp), accent = new THREE.Color(cfg.accent);
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .28, 12), black); stem.position.set(.98, .9, .36); scene.add(stem);
+const shade = new THREE.Mesh(new THREE.CylinderGeometry(.07, .12, .15, 32), new THREE.MeshBasicMaterial({ color: lampCol.clone().multiplyScalar(1.7) })); shade.position.set(.98, 1.09, .36); scene.add(shade);
+const pl = (c, i, d, x, y, z) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); scene.add(l); return l; };
+pl(lampCol, 1.5, 5, .98, 1.12, .55); pl(accent, 4.2, 5, -.45, 1.45, .17); pl(accent, 2.8, 5, .45, 1.6, .17); pl('#ffb070', 7, 8, -1.9, 2.9, 2.6);
+const key = new THREE.SpotLight('#ffe2c4', 60, 12, .62, .9, 2); key.position.set(1.4, 4.4, 4); key.target.position.set(-.1, .7, .4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0008; scene.add(key, key.target);
+scene.add(new THREE.HemisphereLight('#8fa6c0', '#3a2a20', .75));
+
+// ---------- monitor: an editing window with a 9:16 viewer and a timeline ----------
+const MON = { x: 0, y: 1.42, z: .36, w: 1.5, h: .86 };
+const VIEW = { h: .5, w: .5 * 9 / 16, y: MON.y + .145 }, SCRZ = MON.z + .022;
+box(MON.w + .03, MON.h + .03, .035, black, MON.x, MON.y, MON.z); box(.06, .25, .05, black, 0, .95, MON.z - .05); box(.34, .015, .2, black, 0, .875, .28);
+const [uc, ug] = canvas2d(1500, 860);
+ug.fillStyle = '#1b1c21'; ug.fillRect(0, 0, 1500, 860); ug.fillStyle = '#111216'; ug.fillRect(420, 14, 660, 542); ug.fillRect(14, 590, 1472, 256);
+ug.fillStyle = '#26272e'; for (let k = 0; k < 9; k++) { ug.fillRect(1110, 40 + k * 54, 360, 10); ug.fillRect(1110, 58 + k * 54, 220 + (k * 73) % 120, 6); }
+for (let k = 0; k < 8; k++) ug.fillRect(30 + (k % 2) * 186, 40 + (k >> 1) * 124, 170, 104);
+ug.fillStyle = '#17181d'; for (let k = 0; k < 3; k++) ug.fillRect(24, 604 + k * 80, 1452, 72);
+const uiTex = new THREE.CanvasTexture(uc); uiTex.colorSpace = THREE.SRGBColorSpace; uiTex.anisotropy = 8;
+const plane = (w, h, tex, x, y, z) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex })); o.position.set(x, y, z); scene.add(o); return o; };
+plane(MON.w, MON.h, uiTex, 0, MON.y, SCRZ - .002);
+const [vc, vg] = canvas2d(1080, 1920);
+const vTex = new THREE.CanvasTexture(vc); vTex.colorSpace = THREE.SRGBColorSpace; vTex.anisotropy = 8;
+plane(VIEW.w, VIEW.h, vTex, 0, VIEW.y, SCRZ);
+
+// ---------- cards ----------
+const cardVS = `uniform vec2 size; uniform float pad; varying vec2 p;
+void main(){ p = position.xy * (size + 2.*pad); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
+const cardFS = `uniform sampler2D map; uniform vec2 size, crop; uniform float blur, bar, fade, lodK; uniform vec3 accent; varying vec2 p;
+float sd(vec2 q, vec2 b, float r){ vec2 d = abs(q) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+vec3 pic(vec2 q, float lod){ vec2 uv = clamp(q / size + .5, .002, .998);
+  vec3 c = textureLod(map, (uv - .5) * crop + .5, lod).rgb;
+  float by = -size.y * .5 + size.y * .045;
+  if (q.y < by && uv.x < bar) c = accent * 1.25; else if (q.y < by) c *= .45; return c; }
+void main(){ float r = blur + 1e-5, aa = fwidth(p.x) * .75, lod = max(0., log2(r * lodK / 3.));
+  vec3 c = vec3(0.); float a = 0.;
+  if (blur < aa) { a = 1. - smoothstep(-aa, aa, sd(p, size * .5, .018)); c = textureGrad(map, (clamp(p / size + .5, .002, .998) - .5) * crop + .5, dFdx(p / size * crop), dFdy(p / size * crop)).rgb;
+    float by = -size.y * .5 + size.y * .045; if (p.y < by) c = p.x / size.x + .5 < bar ? accent * 1.25 : c * .45; c *= a; }
+  else for (int i = 0; i < 40; i++) { float k = (float(i) + .5) / 40.; vec2 q = p + r * sqrt(k) * vec2(cos(float(i) * 2.39996), sin(float(i) * 2.39996));
+    float w = 1. - smoothstep(-r * .2 - aa, r * .2 + aa, sd(q, size * .5, .018)); c += pic(q, lod) * w / 40.; a += w / 40.; }
+  gl_FragColor = vec4(c * fade, a * fade); }`;
+// x, y, z, width — hand-placed so the middle stays clear for the title
+const LAYOUT = [
+  [-.5, 2.13, .5, .4], [.03, 2.2, .62, .36], [.55, 2.1, .5, .4], [-.26, 2.52, .6, .4], [.3, 2.56, .5, .42], [-.68, 2.62, .8, .36], [.72, 2.55, .75, .34], [0, 2.86, .55, .4],
+  [-.42, .52, 1.15, .36], [.05, .4, 1.3, .3], [.46, .55, 1.1, .36], [-.42, 1.98, 1.6, .24], [.4, 2.12, 1.7, .24], [-.02, 2.02, 1.9, .2], [-.44, 1.0, 1.65, .22], [.45, .96, 1.7, .22],
+  [.02, .82, 2.0, .2], [-.3, 1.94, 2.35, .16], [.3, 1.06, 2.4, .16], [-.36, 1.5, 2.7, .2], [.38, 1.75, 2.9, .22], [-.32, 2.05, 3.3, .22], [.33, 1.02, 3.45, .22], [-.34, .98, 3.7, .2],
+];
+const N = Math.min(LAYOUT.length, Math.max(cfg.cards, 1)), monitorPt = new THREE.Vector3(0, VIEW.y, SCRZ + .02);
+const sources = []; // every distinct photo / clip / placeholder
+for (let i = 0; i < (media.length || N); i++) sources.push(media.length ? await Promise.all(media[i].frames.map(loadImg)) : [placeholder(i, N)]);
+const cards = [];
+for (let i = 0; i < N; i++) {
+  // step through the cards in an order that scatters neighbouring months across the depth
+  const slot = (i * 7) % N, [x, y, z, w0] = LAYOUT[slot], frames = sources[i % sources.length], f = frames[0];
+  const ar0 = f.width / f.height, ar = clamp(ar0, .72, 1.6), w = w0 * Math.sqrt(ar / 1.33), h = w / ar;
+  const tex = new THREE.Texture(f); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
+  const m = new THREE.ShaderMaterial({ vertexShader: cardVS, fragmentShader: cardFS, transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { map: { value: tex }, size: { value: new THREE.Vector2(w, h) }, crop: { value: new THREE.Vector2(ar0 > ar ? ar / ar0 : 1, ar0 < ar ? ar0 / ar : 1) }, pad: { value: .02 }, blur: { value: 0 }, bar: { value: 0 }, fade: { value: 1 }, lodK: { value: f.width / w }, accent: { value: accent } } });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); mesh.frustumCulled = false; scene.add(mesh);
+  const col = i % 8, row = i / 8 | 0;
+  cards.push({ ar0, mesh, m, tex, frames, cur: 0, w, h, home: new THREE.Vector3(x, y, z), in: 1 + rnd() * .35, out: 5 + (i / N) * .55 + rnd() * .12, ph: rnd() * 6.28, spin: rnd() * 2 - 1,
+    dock: new THREE.Vector3(-MON.w / 2 + .115 + col * .181, MON.y - MON.h / 2 + .22 - row * .08, SCRZ + .004 + i * .0002) });
+}
+
+// ---------- camera path ----------
+const endDist = VIEW.h / 2 / TAN;
+function camera(t) {
+  const a = inOut(prog(t, 0, 5.1)), b = inOut(prog(t, 6.15, 7.75));
+  let z = lerp(5.1, 3.45, a), x = lerp(.38, 0, a), y = lerp(1.72, 1.5, a), ty = lerp(1.62, 1.5, a);
+  const d = Math.exp(lerp(Math.log(z - SCRZ), Math.log(endDist), b)), sway = 1 - b;
+  const kick = t >= 1 ? Math.exp(-(t - 1) * 9) * .05 : 0;
+  cam.position.set(x * sway + Math.sin(t * .9) * .025 * sway * prog(t, 0, 1), lerp(y, VIEW.y, b), SCRZ + d + kick);
+  cam.lookAt(0, lerp(ty, VIEW.y, b), 0); cam.updateMatrixWorld();
+}
+const P = new THREE.Vector3(), Q = new THREE.Vector3();
+function poseCards(t) {
+  for (const c of cards) {
+    const k = prog(t, c.in, c.in + .75), o = prog(t, c.out, c.out + .55), e = outExpo(k), oe = o * o * (3 - 2 * o) * lerp(o, 1, .35);
+    c.mesh.visible = k > 0; if (!k) continue;
+    P.copy(c.home); P.y += Math.sin(t * 1.3 + c.ph) * .018; P.x += Math.cos(t * 1.0 + c.ph) * .012;
+    Q.copy(monitorPt).lerp(P, e);
+    const arc = Math.sin(oe * Math.PI); Q.lerp(c.dock, oe); Q.x += arc * c.spin * .28; Q.y += arc * .16;
+    c.mesh.position.copy(Q);
+    const s = lerp(Math.max(.02, outBack(k)), 1, oe), cw = lerp(c.w, .174, oe), ch = lerp(c.h, .07, oe), ar = cw / ch; // land as a timeline clip
+    c.mesh.scale.setScalar(s);
+    c.mesh.rotation.set(arc * c.spin * 1.4, (-Q.x * .16 + Math.sin(t * .8 + c.ph) * .05) * (1 - oe) + arc * 1.8 * c.spin + (1 - e) * c.spin * 1.5, arc * c.spin * .7);
+    const u = c.m.uniforms; u.size.value.set(cw, ch); u.crop.value.set(Math.min(1, ar / c.ar0), Math.min(1, c.ar0 / ar));
+    const d = Math.max(.05, cam.position.z - Q.z), fd = cam.position.z - .85;
+    const blur = Math.min(.045, .042 * Math.abs(d / fd - 1) ** 1.15) * (1 - oe); // circle of confusion, in card units
+    u.blur.value = blur / Math.max(s, .2); u.pad.value = u.blur.value * 1.25 + .006;
+    u.bar.value = ((t * .22 + c.ph) % 1) * (1 - oe) + oe; u.fade.value = prog(d, .3, .75) * prog(k, 0, .12) + 0;
+    if (c.frames.length > 1) { const f = Math.floor(t * 15) % c.frames.length; if (f !== c.cur) { c.cur = f; c.tex.image = c.frames[f]; c.tex.needsUpdate = true; } }
+    c.mesh.renderOrder = 10 - d;
+  }
+}
+
+// ---------- 2D title ----------
+const [tc, tg] = canvas2d(W, H), tTex = new THREE.CanvasTexture(tc); tTex.colorSpace = THREE.NoColorSpace; tTex.generateMipmaps = false; tTex.minFilter = THREE.LinearFilter;
+const [dc, dg] = canvas2d(W, W >> 1);
+const pictureAt = (n) => { const f = sources[((n % sources.length) + sources.length) % sources.length]; return f[0]; };
+function cover(g, im, x, y, w, h) { const s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); }
+const digits = [...cfg.year], SIZE = W * .285; tg.font = `900 ${SIZE}px ${FONT}`;
+const adv = digits.map(d => tg.measureText(d).width * .97), total = adv.reduce((a, b) => a + b, 0);
+function drawTitle(t) {
+  tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H);
+  if (t < 1.45 || t > 6.2) return;
+  const o = inOut(prog(t, 5.05, 5.75));
+  P.set(0, VIEW.y + .1, SCRZ).project(cam);
+  const cx = lerp(W / 2, (P.x + 1) / 2 * W, o), cy = lerp(H * .5, (1 - P.y) / 2 * H, o);
+  const finalScale = VIEW.w * .86 / (2 * TAN * (cam.position.z - SCRZ)) * H / total;
+  tg.translate(cx, cy); tg.scale(lerp(1, finalScale, o), lerp(1, finalScale, o)); tg.textBaseline = 'middle'; tg.textAlign = 'center';
+  tg.lineJoin = 'round'; let x = -total / 2; tg.globalAlpha = 1 - prog(t, 5.95, 6.15);
+  const alpha = tg.globalAlpha;
+  digits.forEach((d, i) => {
+    const k = prog(t, 1.5 + i * .07, 1.95 + i * .07), y = (1 - outExpo(k)) * SIZE * .8, mx = x + adv[i] / 2; x += adv[i]; if (!k) return;
+    const fill = prog(t, 2 + i * .5, 2.18 + i * .5) * (1 - prog(t, 4.95, 5.05)); // digit turns into a window
+    tg.font = `900 ${SIZE}px ${FONT}`; tg.globalAlpha = alpha * prog(k, 0, .3);
+    tg.shadowColor = 'rgba(0,0,0,.5)'; tg.shadowBlur = W * .03; tg.fillStyle = '#fff'; tg.fillText(d, mx, y); tg.shadowBlur = 0; tg.shadowColor = 'transparent';
+    if (fill > 0) {
+      dg.globalCompositeOperation = 'source-over'; dg.clearRect(0, 0, dc.width, dc.height); dg.font = tg.font; dg.textAlign = 'center'; dg.textBaseline = 'middle';
+      const hx = dc.width / 2, hy = dc.height / 2, hw = adv[i] * 1.1, hh = SIZE * 1.1; dg.fillStyle = '#fff'; dg.fillText(d, hx, hy);
+      dg.globalCompositeOperation = 'source-in'; cover(dg, pictureAt(i * 5 + Math.floor(t / .25)), hx - hw / 2, hy - hh / 2, hw, hh);
+      tg.save(); tg.beginPath(); tg.rect(mx - hw, -hh + 2 * hh * (1 - fill), hw * 2, hh * 2); tg.clip(); tg.drawImage(dc, mx - hx, y - hy); tg.restore();
+      tg.lineWidth = W * .009; tg.strokeStyle = '#fff'; tg.strokeText(d, mx, y);
+    }
+  });
+  const k = prog(t, 4, 4.4) * (1 - prog(t, 5, 5.15));
+  if (k > 0) { tg.globalAlpha = k; tg.font = `900 ${SIZE * .36}px ${FONT}`; tg.fillStyle = '#fff'; tg.shadowColor = 'rgba(0,0,0,.6)'; tg.shadowBlur = W * .02; tg.fillText(cfg.topText, 0, -SIZE * .66 + (1 - outExpo(k)) * 40); tg.shadowBlur = 0; }
+  tg.globalAlpha = 1;
+}
+
+// ---------- what the monitor's viewer shows ----------
+let first = null;
+function drawViewer(t) {
+  const im = pictureAt(Math.floor(t / .25)); vg.globalAlpha = 1; cover(vg, im, 0, 0, 1080, 1920);
+  if (first) { const k = prog(t, 6.05, 6.35); vg.globalAlpha = k; if (k) vg.drawImage(first, 0, 0, 1080, 1920); vg.globalAlpha = 1; }
+  if (t > 5.9) {
+    const k = outExpo(prog(t, 6.3, 6.8)), out = inOut(prog(t, 8.2, 8.7)); vg.textAlign = 'center'; vg.textBaseline = 'middle'; vg.fillStyle = '#fff'; vg.shadowColor = 'rgba(0,0,0,.55)'; vg.shadowBlur = 34;
+    vg.globalAlpha = k * (1 - out); const s = lerp(1.25, 1, k), y = -out * 90;
+    vg.font = `900 ${308 * s}px ${FONT}`; vg.fillText(cfg.nextYear, 540, 960 + y); vg.font = `900 ${111 * s}px ${FONT}`; vg.fillText(cfg.nextTopText, 540, 757 + y); vg.shadowBlur = 0; vg.globalAlpha = 1;
+  }
+  vTex.needsUpdate = true;
+}
+
+// ---------- post ----------
+const RT = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, ...o });
+const sceneRT = RT(W, H, { samples: 4, depthBuffer: true }), accRT = RT(W, H), bw = W >> 2, bh = H >> 2, bA = RT(bw, bh), bB = RT(bw, bh);
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); quad.frustumCulled = false; qs.add(quad);
+const pass = (fs, uniforms, extra = {}) => new THREE.ShaderMaterial({ vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 v;' + fs, uniforms, depthTest: false, depthWrite: false, ...extra });
+const U = v => ({ value: v });
+const addM = pass('uniform sampler2D a; uniform float k; void main(){ gl_FragColor = vec4(texture2D(a, v).rgb * k, 1.); }', { a: U(sceneRT.texture), k: U(1) }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
+const briM = pass('uniform sampler2D a; void main(){ vec3 c = texture2D(a, v).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.45, 1.1, l), 1.); }', { a: U(accRT.texture) });
+const bluM = pass('uniform sampler2D a; uniform vec2 d; void main(){ vec3 c = vec3(0.); float s = 0.; for (int i = -12; i <= 12; i++) { float w = exp(-float(i * i) / 50.); c += texture2D(a, v + d * float(i)).rgb * w; s += w; } gl_FragColor = vec4(c / s, 1.); }', { a: U(null), d: U(new THREE.Vector2()) });
+const finM = pass(`uniform sampler2D a, b, title, f0; uniform float t, mixF, clean;
+vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){ vec3 c = texture2D(a, v).rgb + texture2D(b, v).rgb * .38 * (1. - clean);
+  vec3 o = max(c - .8, 0.); c = min(c, .8) + .2 * (1. - exp(-o / .2));
+  vec2 q = v - .5; c *= mix(1. - .75 * dot(q, q), 1., clean); c = enc(c);
+  vec4 T = texture2D(title, v); c = mix(c, T.rgb, T.a);
+  c = mix(c, texture2D(f0, v).rgb, mixF); c += (h(v * 900. + t) - .5) * .018; gl_FragColor = vec4(c, 1.); }`,
+  { a: U(accRT.texture), b: U(bA.texture), title: U(tTex), f0: U(null), t: U(0), mixF: U(0), clean: U(0) });
+tTex.premultiplyAlpha = false;
+const run = (m, rt, clear = true) => { quad.material = m; renderer.setRenderTarget(rt); if (clear) renderer.clear(); renderer.render(qs, quadCam); };
+
+function frame(t, fps = 30) {
+  const fast = (t > .95 && t < 1.8) || (t > 4.95 && t < 7.8), S = +(q.get('sub') || (fast ? 16 : 1));
+  camera(t); drawViewer(t); renderer.setRenderTarget(accRT); renderer.setClearColor(0, 1); renderer.clear();
+  for (let i = 0; i < S; i++) { const tt = t + (i / S) * .6 / fps; camera(tt); poseCards(tt); renderer.setRenderTarget(sceneRT); renderer.clear(); renderer.render(scene, cam); addM.uniforms.k.value = 1 / S; run(addM, accRT, false); }
+  camera(t); drawTitle(t); tTex.needsUpdate = true;
+  run(briM, bA); for (const r of [1, 2.2]) { bluM.uniforms.a.value = bA.texture; bluM.uniforms.d.value.set(r / bw, 0); run(bluM, bB); bluM.uniforms.a.value = bB.texture; bluM.uniforms.d.value.set(0, r / bh); run(bluM, bA); }
+  finM.uniforms.t.value = t % 1; finM.uniforms.clean.value = inOut(prog(t, 6.6, 7.7)); finM.uniforms.mixF.value = prog(t, 8.7, 8.9); run(finM, null);
+}
+// Frame 0 is what the viewer shows at the end, so the video loops without a visible cut.
+finM.uniforms.f0.value = tTex; frame(0);
+const [f0c, f0g] = canvas2d(W, H); f0g.drawImage(renderer.domElement, 0, 0); first = f0c;
+const f0Tex = new THREE.CanvasTexture(f0c); f0Tex.generateMipmaps = false; f0Tex.minFilter = THREE.LinearFilter; finM.uniforms.f0.value = f0Tex;
+
+window.grab = (t, fps) => { frame(t, fps); return renderer.domElement.toDataURL('image/jpeg', .96).slice(23); };
+window.DUR = DUR; window.ready = true;
