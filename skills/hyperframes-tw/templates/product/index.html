@@ -1,0 +1,169 @@
+<!doctype html>
+<html
+  lang="zh-Hant-TW"
+  data-composition-variables='[
+    {"id": "photo", "type": "image", "label": "商品照", "default": "assets/photo.svg"},
+    {"id": "hook", "type": "string", "label": "開場大字（兩行）", "default": "拌麵拌飯\n一匙就香", "maxLength": 18},
+    {"id": "name", "type": "string", "label": "品名", "default": "範例辣醬", "maxLength": 12},
+    {"id": "point1", "type": "string", "label": "賣點 1", "default": "範例賣點一", "maxLength": 14},
+    {"id": "point2", "type": "string", "label": "賣點 2", "default": "範例賣點二", "maxLength": 14},
+    {"id": "point3", "type": "string", "label": "賣點 3", "default": "範例賣點三", "maxLength": 14},
+    {"id": "offer", "type": "string", "label": "價格或優惠", "default": "範例價\n000 元", "maxLength": 18},
+    {"id": "offerNote", "type": "string", "label": "規格、期限與條件", "default": "範例規格 250 公克\n活動期限與條件寫這裡", "maxLength": 60},
+    {"id": "brand", "type": "string", "label": "店名", "default": "米樂家食材", "maxLength": 10},
+    {"id": "cta", "type": "string", "label": "片尾行動（可用 \\n 換行）", "default": "加 LINE\n直接下單", "maxLength": 20},
+    {"id": "contact", "type": "string", "label": "聯絡方式（可用 \\n 換行）", "default": "LINE：lin.ee/6xBvJta\n電話：037-337667", "maxLength": 80},
+    {"id": "logo", "type": "image", "label": "Logo", "default": "assets/logo.svg"},
+    {"id": "green", "type": "color", "label": "主色", "default": "#9bbe68"},
+    {"id": "plum", "type": "color", "label": "深色", "default": "#783d5b"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>商品短片</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "LXGW WenKai TC";
+        src: url("assets/fonts/LXGWWenKaiTC-Bold.ttf");
+        font-weight: 700;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #faf6ec; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: #35302a; font-family: "Noto Sans TC", sans-serif; }
+      .clip, .panel { position: absolute; inset: 0; overflow: hidden; }
+      h1, h2, .hand { font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif; font-weight: 700; }
+      /* 文字安全區：x 120–780、y 288–1248（TikTok、Reels、Shorts 的介面不會蓋到） */
+      .safe { position: absolute; left: 120px; width: 660px; }
+      .fit { white-space: pre; line-height: 1.22; }
+      .paper { background: #faf6ec; }
+      .green { background: var(--green); }
+      .plum { background: var(--plum); color: #fff8ea; }
+      .hills { position: absolute; left: 0; bottom: 0; width: 1080px; height: 560px; }
+      #brand-row { top: 330px; display: flex; align-items: center; gap: 28px; }
+      #logo { width: 150px; height: 150px; object-fit: contain; }
+      .big-sun { position: absolute; left: 0; bottom: 0; width: 1080px; height: 560px; }
+      #cta-block { top: 530px; }
+      #contact { margin-top: 36px; font-size: 42px; line-height: 1.6; white-space: pre-line; }
+      #hook-frame, #points-frame { position: absolute; left: 0; width: 1080px; overflow: hidden; }
+      #hook-frame { top: 0; height: 820px; }
+      #points-frame { top: 900px; height: 1020px; }
+      #hook-photo, #points-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+      #hook { top: 846px; }
+      #name { top: 300px; }
+      #points { top: 480px; list-style: none; }
+      #points li { font-weight: 700; padding: 14px 0; border-top: 4px solid #35302a; }
+      #offer-block { top: 420px; }
+      #offer-note { margin-top: 48px; font-size: 42px; line-height: 1.6; white-space: pre-line; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <!-- 1. 開場：第 0 格就看得到商品與大字 -->
+      <section id="opening" class="clip" data-start="0" data-duration="4" data-track-index="0">
+        <div class="panel paper">
+          <svg class="hills" viewBox="0 0 1080 560" aria-hidden="true">
+            <g id="opening-sun">
+              <circle cx="760" cy="250" r="170" fill="#ee7c00" />
+              <path d="M760 250 L640 130 A170 170 0 0 1 760 80 Z" fill="#ea5c41" />
+              <path d="M760 250 L760 80 A170 170 0 0 1 880 130 Z" fill="#f4b93a" />
+            </g>
+            <path d="M0 250 C260 170 620 210 1080 330 V560 H0 Z" fill="#9bbe68" />
+            <path d="M1080 300 C800 320 520 360 300 420 L1080 470 Z" fill="#783d5b" />
+            <path d="M0 440 C360 400 760 430 1080 460 V560 H0 Z" fill="#a5594a" />
+          </svg>
+          <div id="hook-frame"><img id="hook-photo" data-var-src="photo" src="assets/photo.svg" alt="" /></div>
+          <h1 id="hook" class="safe fit" data-var-text="hook" data-fit="150"></h1>
+        </div>
+      </section>
+      <!-- 2. 品名與三個賣點 -->
+      <section id="features" class="clip" data-start="3.4" data-duration="4.6" data-track-index="1">
+        <div id="features-panel" class="panel green">
+          <h2 id="name" class="safe fit" data-var-text="name" data-fit="130"></h2>
+          <ul id="points" class="safe">
+            <li id="p1" data-var-text="point1" data-fit="60"></li>
+            <li id="p2" data-var-text="point2" data-fit="60"></li>
+            <li id="p3" data-var-text="point3" data-fit="60"></li>
+          </ul>
+          <div id="points-frame"><img id="points-photo" data-var-src="photo" src="assets/photo.svg" alt="" /></div>
+        </div>
+      </section>
+      <!-- 3. 價格或優惠 -->
+      <section id="deal" class="clip" data-start="7.4" data-duration="4.3" data-track-index="0">
+        <div id="deal-panel" class="panel plum">
+          <svg class="big-sun" viewBox="0 0 1080 560" aria-hidden="true">
+            <g id="deal-sun">
+              <circle cx="540" cy="560" r="480" fill="#ee7c00" />
+              <path d="M540 560 L201 221 A480 480 0 0 1 540 80 Z" fill="#ea5c41" />
+              <path d="M540 560 L540 80 A480 480 0 0 1 879 221 Z" fill="#f4b93a" />
+            </g>
+          </svg>
+          <div id="offer-block" class="safe">
+            <h2 id="offer" class="fit" data-var-text="offer" data-fit="200"></h2>
+            <p id="offer-note" data-var-text="offerNote"></p>
+          </div>
+        </div>
+      </section>
+      <!-- 4. 片尾 -->
+      <section id="outro" class="clip" data-start="11.2" data-duration="3.8" data-track-index="1">
+        <div id="outro-panel" class="panel paper">
+          <svg class="hills" viewBox="0 0 1080 560" aria-hidden="true">
+            <g id="outro-sun">
+              <circle cx="760" cy="250" r="170" fill="#ee7c00" />
+              <path d="M760 250 L640 130 A170 170 0 0 1 760 80 Z" fill="#ea5c41" />
+              <path d="M760 250 L760 80 A170 170 0 0 1 880 130 Z" fill="#f4b93a" />
+            </g>
+            <path d="M0 250 C260 170 620 210 1080 330 V560 H0 Z" fill="#9bbe68" />
+            <path d="M1080 300 C800 320 520 360 300 420 L1080 470 Z" fill="#783d5b" />
+            <path d="M0 440 C360 400 760 430 1080 460 V560 H0 Z" fill="#a5594a" />
+          </svg>
+          <div id="brand-row" class="safe">
+            <img id="logo" data-var-src="logo" src="assets/logo.svg" alt="" />
+            <p id="brand" class="hand" data-var-text="brand" data-fit="58" data-fit-width="480"></p>
+          </div>
+          <div id="cta-block" class="safe">
+            <h2 id="cta" class="fit" data-var-text="cta" data-fit="150"></h2>
+            <p id="contact" data-var-text="contact"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const values = window.__hyperframes.getVariables();
+      // 依最長一行的字數算字級：全形字算 1、半形算 0.56，不超出安全區寬度。
+      const units = (line) => [...line].reduce((sum, c) => sum + (c.charCodeAt(0) < 256 ? 0.56 : 1), 0);
+      document.querySelectorAll("[data-fit]").forEach((el) => {
+        const longest = Math.max(1, ...String(values[el.dataset.varText] ?? "").split("\n").map(units));
+        el.style.fontSize = Math.min(Number(el.dataset.fit), Math.floor((el.dataset.fitWidth || 660) / longest)) + "px";
+      });
+
+      // 沒換掉預設的空白 logo 時不留空位。
+      if (/\/logo\.svg$/.test(values.logo)) document.getElementById("logo").style.display = "none";
+
+      const tl = gsap.timeline({ paused: true });
+      const slideUp = (panel, at) => tl.fromTo(panel, { y: 1920 }, { y: 0, duration: 0.5, ease: "power4.out" }, at);
+      const rise = (el, at) => tl.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, at);
+
+      tl.fromTo("#hook-photo", { scale: 1 }, { scale: 1.08, duration: 4, ease: "none" }, 0);
+      tl.fromTo("#hook", { y: 24 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0);
+
+      slideUp("#features-panel", 3.4);
+      rise("#name", 3.6);
+      ["#p1", "#p2", "#p3"].forEach((el, i) => rise(el, 4 + i * 0.6));
+      tl.fromTo("#points-photo", { scale: 1 }, { scale: 1.08, duration: 4.4, ease: "none" }, 3.4);
+
+      slideUp("#deal-panel", 7.4);
+      tl.fromTo("#offer", { scale: 0.7, opacity: 0, transformOrigin: "0% 50%" }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 7.7);
+      rise("#offer-note", 8.2);
+      tl.fromTo("#deal-sun", { y: 520 }, { y: 0, duration: 1.2, ease: "power3.out" }, 7.7);
+
+      slideUp("#outro-panel", 11.2);
+      tl.fromTo("#outro-sun", { y: 260 }, { y: 0, duration: 1.6, ease: "power2.out" }, 11.4);
+      rise("#brand-row", 11.5);
+      rise("#cta", 11.7);
+      rise("#contact", 11.95);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
