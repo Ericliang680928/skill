@@ -221,7 +221,7 @@ tTex.premultiplyAlpha = false;
 const run = (m, rt, clear = true) => { quad.material = m; renderer.setRenderTarget(rt); if (clear) renderer.clear(); renderer.render(qs, quadCam); };
 
 function frame(t, fps = 30) {
-  const fast = (t > .95 && t < 1.8) || (t > 4.95 && t < 7.8), S = +(q.get('sub') || (fast ? 16 : 1));
+  const fast = (t > .95 && t < 1.8) || (t > 4.95 && t < 7.8), S = +(q.get('sub') || (fast ? (t > 6.3 ? 8 : 12) : 1));
   camera(t); drawViewer(t); renderer.setRenderTarget(accRT); renderer.setClearColor(0, 1); renderer.clear();
   for (let i = 0; i < S; i++) { const tt = t + (i / S) * .6 / fps; camera(tt); poseCards(tt); renderer.setRenderTarget(sceneRT); renderer.clear(); renderer.render(scene, cam); addM.uniforms.k.value = 1 / S; run(addM, accRT, false); }
   camera(t); drawTitle(t); tTex.needsUpdate = true;

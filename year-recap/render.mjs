@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const photos = path.resolve(arg('photos', path.join(root, 'photos'))), out = path.resolve(arg('out', path.join(root, 'out/recap.mp4')));
-const width = +arg('width', 1080), fps = +arg('fps', 30), music = arg('music'), stills = arg('stills'), jobs = +arg('jobs', Math.max(1, Math.min(4, os.cpus().length - 1)));
+const width = +arg('width', 1080), fps = +arg('fps', 30), music = arg('music'), stills = arg('stills'), jobs = +arg('jobs', Math.max(1, Math.min(4, os.cpus().length)));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-'));
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -29,9 +29,10 @@ const server = http.createServer((req, res) => {
   res.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream'); fs.createReadStream(file).pipe(res);
 }).listen(0, '127.0.0.1'); await once(server, 'listening');
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// One browser per job: pages of a single browser share one software-GL process and would not run in parallel.
+const browsers = [], launch = async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); browsers.push(b); return b; };
 const open = async () => {
-  const page = await browser.newPage(); page.on('pageerror', e => { console.error(e); process.exit(1); });
+  const page = await (await launch()).newPage(); page.on('pageerror', e => { console.error(e); process.exit(1); });
   page.on('console', m => ['error', 'warning'].includes(m.type()) && !/ReadPixels|favicon|404/.test(m.text()) && console.error(m.text()));
   await page.goto(`http://127.0.0.1:${server.address().port}/?w=${width}`); await page.waitForFunction('window.ready', null, { timeout: 180000 }); return page;
 };
@@ -53,4 +54,4 @@ if (stills) {
   }));
   ff.stdin.end(); const [code] = await once(ff, 'close'); if (code) process.exit(code); console.log(out);
 }
-await browser.close(); server.close();
+await Promise.all(browsers.map(b => b.close())); server.close();
