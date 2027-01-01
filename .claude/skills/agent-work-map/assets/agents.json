@@ -1,0 +1,68 @@
+{
+  "claude": {
+    "label": "Claude",
+    "records": "claude",
+    "env": ["CLAUDECODE"],
+    "trailer": ["\\bclaude\\b", "noreply@anthropic\\.com"],
+    "body": ["Generated with \\[Claude Code\\]", "^Claude-Session:"],
+    "author": ["^noreply@anthropic\\.com$", "^claude\\[bot\\]$"],
+    "branch": ["^claude/"]
+  },
+  "codex": {
+    "label": "Codex",
+    "records": "codex",
+    "env": ["CODEX_THREAD_ID", "CODEX_SESSION_ID"],
+    "trailer": ["\\bcodex\\b", "noreply@openai\\.com", "codex@openai\\.com"],
+    "body": ["Generated (with|by) \\[?(OpenAI )?Codex"],
+    "author": ["^noreply@openai\\.com$", "^codex@openai\\.com$"],
+    "branch": ["^codex/"]
+  },
+  "cursor": {
+    "label": "Cursor",
+    "env": ["CURSOR_AGENT"],
+    "trailer": ["\\bcursor\\b", "cursoragent@cursor\\.com"],
+    "body": ["Made with \\[Cursor\\]"],
+    "author": ["^cursoragent@cursor\\.com$"],
+    "branch": ["^cursor/"]
+  },
+  "copilot": {
+    "label": "GitHub Copilot",
+    "env": ["COPILOT_CLI"],
+    "trailer": ["\\bcopilot\\b"],
+    "body": [],
+    "author": ["copilot-swe-agent", "\\+copilot@users\\.noreply\\.github\\.com$"],
+    "branch": ["^copilot/"]
+  },
+  "gemini": {
+    "label": "Gemini",
+    "env": ["GEMINI_CLI"],
+    "trailer": ["\\bgemini\\b"],
+    "body": [],
+    "author": ["gemini-code-assist"],
+    "branch": ["^gemini/"]
+  },
+  "opencode": {
+    "label": "OpenCode",
+    "env": ["OPENCODE"],
+    "trailer": ["\\bopencode\\b"],
+    "body": ["Generated with \\[?opencode"],
+    "author": ["noreply@opencode\\.ai"],
+    "branch": ["^opencode/"]
+  },
+  "amp": {
+    "label": "Amp",
+    "env": [],
+    "trailer": ["amp@ampcode\\.com"],
+    "body": [],
+    "author": ["amp@ampcode\\.com"],
+    "branch": []
+  },
+  "aider": {
+    "label": "Aider",
+    "env": [],
+    "trailer": ["\\baider\\b"],
+    "body": [],
+    "author": ["\\(aider\\)$"],
+    "branch": []
+  }
+}
