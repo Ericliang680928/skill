@@ -2,7 +2,15 @@
 
 9 秒直式（1080×1920）年度回顧動畫：照片從螢幕飛出、浮在房間裡，再飛回時間軸，最後鑽進螢幕接到下一年，頭尾可循環。房間是 3D 場景，不必實拍或追蹤鏡頭。
 
-## 使用
+## 網頁產生器（不需要 AI，也不用安裝）
+`index.html` 是給一般人用的網頁：選照片、改文字、選顏色／背景／音樂，在自己的瀏覽器裡產生 mp4。照片不會上傳，沒有後端。
+
+- 本機試用：在這個資料夾執行 `python3 -m http.server 8000`，打開 `http://localhost:8000`（直接雙擊 `index.html` 不行）。
+- 放上網：需要 `index.html`、`app.js`、`scene.js`、`placeholders.js`、`beat.js`、`vendor/` 這幾項，放到任何靜態網站空間（必須是 https）。不要上傳 `photos/` 和 `backgrounds/`。
+- 瀏覽器：需要支援 WebCodecs 的新版 Chrome、Edge 或 Safari。
+- `vendor/` 是打包好的 three.js（MIT）與 Mediabunny（MPL-2.0），負責 3D 和 mp4 封裝。字型來自 Google Fonts。
+
+## 用指令產生
 1. 需要 `node`、`ffmpeg`、`python3`＋`numpy`，以及 `playwright` 和它的 Chromium。
 2. `npm install`
 3. 把照片或短片放進 `photos/`，依檔名排序，最多 24 個（jpg、png、webp、mp4、mov、m4v）。不足 24 個會重複使用；沒放就用示意圖。`photos/` 不會進版控。

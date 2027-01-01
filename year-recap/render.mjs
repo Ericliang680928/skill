@@ -24,7 +24,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/media.json') return res.setHeader('content-type', types['.json']), res.end(JSON.stringify(media));
-  const base = p.startsWith('/media/') ? tmp : root, file = path.join(base, p.startsWith('/media/') ? p.slice(7) : p === '/' ? 'index.html' : p);
+  const base = p.startsWith('/media/') ? tmp : root, file = path.join(base, p.startsWith('/media/') ? p.slice(7) : p);
   if (!file.startsWith(base + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end();
   res.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream'); fs.createReadStream(file).pipe(res);
 }).listen(0, '127.0.0.1'); await once(server, 'listening');
@@ -34,7 +34,7 @@ const browsers = [], launch = async () => { const b = await chromium.launch({ ar
 const open = async () => {
   const page = await (await launch()).newPage(); page.on('pageerror', e => { console.error(e); process.exit(1); });
   page.on('console', m => ['error', 'warning'].includes(m.type()) && !/ReadPixels|favicon|404/.test(m.text()) && console.error(m.text()));
-  await page.goto(`http://127.0.0.1:${server.address().port}/?w=${width}`); await page.waitForFunction('window.ready', null, { timeout: 180000 }); return page;
+  await page.goto(`http://127.0.0.1:${server.address().port}/render.html?w=${width}`); await page.waitForFunction('window.ready', null, { timeout: 180000 }); return page;
 };
 if (stills) {
   const page = await open();

@@ -1,16 +1,7 @@
 import * as THREE from 'three';
-import { placeholder } from '/placeholders.js';
+import { placeholder } from './placeholders.js';
 
-const cfg = await (await fetch('/config.json')).json();
-const bgDir = cfg.background && `/backgrounds/${cfg.background}/`;
-const bgRes = bgDir && await fetch(bgDir + 'bg.json'), BG = bgRes && bgRes.ok ? await bgRes.json() : null; // photo backdrop instead of the 3D room
-const media = await (await fetch('/media.json')).json(); // [{frames:[url...]}]
-const q = new URLSearchParams(location.search);
-const W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9), DUR = 9;
-const FONT = '"Noto Sans TC Variable"';
-await Promise.all([900, 500].map(w => document.fonts.load(`${w} 80px ${FONT}`,
-  `0123456789月 ${cfg.year}${cfg.topText}${cfg.nextYear}${cfg.nextTopText}`)));
-
+export const DUR = 9, MAX_CARDS = 24;
 // ---------- helpers ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -18,16 +9,25 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const inOut = k => k * k * k * (k * (k * 6 - 15) + 10);
 const outExpo = k => k >= 1 ? 1 : 1 - 2 ** (-10 * k);
 const outBack = k => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
-let seed = 20261; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('cannot load ' + src)); i.src = src; });
 const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
+
+/** Builds the whole animation. Used by render.js (command line) and app.js (web page).
+ *  cfg      year, topText, nextYear, nextTopText, accent, lamp, cards
+ *  sources  one array of frames (images or canvases) per photo; empty = illustrated stand-ins
+ *  bg       optional photo backdrop: { meta, clean, layers: [image] }; otherwise a 3D room
+ *  bestFirst hang the first photos where they are seen best, instead of scattering them in order
+ *  renderer pass the previous scene's renderer to reuse its canvas */
+export async function createScene({ cfg, sources = [], bg = null, width: W = 1080, font: FONT, renderer, bestFirst = false }) {
+const H = Math.round(W * 16 / 9), BG = bg && bg.meta;
+let seed = 20261; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+await Promise.all([900, 500].map(w => document.fonts.load(`${w} 80px ${FONT}`, `0123456789月 ${cfg.year}${cfg.topText}${cfg.nextYear}${cfg.nextTopText}`))).catch(() => {});
+
 // ---------- renderer ----------
-const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: false });
-renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.autoClear = false;
+renderer ||= new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: false });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.autoClear = false;
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the final shader encodes sRGB itself
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-document.body.append(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#050608');
 const FOV = BG ? 2 * Math.atan(BG.size[1] / 2 / BG.focal) * 180 / Math.PI : 50, TAN = Math.tan(FOV * Math.PI / 360);
 const cam = new THREE.PerspectiveCamera(FOV, W / H, .05, 40);
@@ -65,7 +65,7 @@ const stem = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .28, 12), bla
 const shade = new THREE.Mesh(new THREE.CylinderGeometry(.07, .12, .15, 32), new THREE.MeshBasicMaterial({ color: lampCol.clone().multiplyScalar(1.7) })); shade.position.set(.98, 1.09, .36); scene.add(shade);
 const pl = (c, i, d, x, y, z) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); scene.add(l); return l; };
 pl(lampCol, 1.5, 5, .98, 1.12, .55); pl(accent, 4.2, 5, -.45, 1.45, .17); pl(accent, 2.8, 5, .45, 1.6, .17); pl('#ffb070', 7, 8, -1.9, 2.9, 2.6);
-const key = new THREE.SpotLight('#ffe2c4', 60, 12, .62, .9, 2); key.position.set(1.4, 4.4, 4); key.target.position.set(-.1, .7, .4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0008; scene.add(key, key.target);
+const key = new THREE.SpotLight('#ffe2c4', 60, 12, .62, .9, 2); key.position.set(1.4, 4.4, 4); key.target.position.set(-.1, .7, .4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0008; key.shadow.autoUpdate = false; key.shadow.needsUpdate = true; /* nothing that casts a shadow moves */ scene.add(key, key.target);
 scene.add(new THREE.HemisphereLight('#8fa6c0', '#3a2a20', .75));
 
 }
@@ -94,12 +94,12 @@ if (BG) {
   const [pw, ph] = BG.size, f = BG.focal, D = BG.wallDepth, sc = BG.screen, mx = sc.reduce((a, p) => a + p[0], 0) / 4, my = sc.reduce((a, p) => a + p[1], 0) / 4;
   cam0 = new THREE.Vector3((pw / 2 - mx) / f * D, MON.y - (ph / 2 - my) / f * D, D);
   const at = (px, py, d = D) => new THREE.Vector3(cam0.x + (px - pw / 2) / f * d, cam0.y + (ph / 2 - py) / f * d, D - d);
-  const texOf = async u => { const t = new THREE.Texture(await loadImg(bgDir + u)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
+  const texOf = im => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
   const VS = 'varying vec3 wp; varying vec2 q; void main(){ vec4 w = modelMatrix * vec4(position, 1.); wp = w.xyz; q = uv; gl_Position = projectionMatrix * viewMatrix * w; }';
   const head = `varying vec3 wp; varying vec2 q; uniform sampler2D map; uniform vec3 cam0, accent; uniform vec2 size, scr; uniform float f, dim, show, blur, fade, lit;
     vec2 puv(){ float d = cam0.z - wp.z; return vec2((wp.x - cam0.x) / d * f / size.x + .5, (wp.y - cam0.y) / d * f / size.y + .5); }
     vec3 night(vec3 c){ float l = dot(c, vec3(.3, .6, .1)); return mix(c, mix(vec3(l), c, .8) * vec3(.13, .155, .2) * (1. - .45 * smoothstep(.6, 1., l)), dim); }`;
-  const clean = await texOf('clean.jpg');
+  const clean = texOf(bg.clean);
   const mat = (fs, map, extra = {}, u = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: head + fs, side: THREE.DoubleSide, depthWrite: false, depthTest: false, ...extra,
     uniforms: { map: { value: map }, cam0: { value: cam0 }, accent: { value: accent }, size: { value: new THREE.Vector2(pw, ph) }, scr: { value: new THREE.Vector2(MON.w, MON.h) }, f: { value: f }, blur: { value: 0 }, fade: { value: 1 }, lit: { value: 0 }, ...shared, ...u } });
   const quadGeo = (a, b, c, d, n = 1) => { const g = new THREE.PlaneGeometry(1, 1, n, n), p = g.attributes.position, v = g.attributes.uv; // a b = top left/right, c d = bottom right/left
@@ -111,15 +111,17 @@ if (BG) {
   const [[ax, ay], [bx, by]] = BG.ceiling, slope = (by - ay) / (bx - ax), cl = at(-600, ay + slope * (-600 - ax)), cr = at(pw + 600, ay + slope * (pw + 600 - ax)), fl = at(-600, BG.floor), fr = at(pw + 600, BG.floor);
   const near = v => v.clone().setZ(D + 1);
   add(quadGeo(cl, cr, fr, fl, 8), surf, 0); add(quadGeo(near(cl), near(cr), cr, cl, 8), surf, 0); add(quadGeo(fl, fr, near(fr), near(fl), 8), surf, 0);
-  const slide = mat('void main(){ gl_FragColor = vec4(texture2D(map, puv()).rgb * mix(1., .5, dim) * (1. - show) , 1.); }', clean);
+  const slide = BG.plain // a plain photo has no projection screen, so nothing may stand out until the editing window fades in
+    ? mat('void main(){ vec3 c = texture2D(map, puv()).rgb; gl_FragColor = vec4((night(c) + c * accent * dim * .3) * (1. - show), 1.); }', clean)
+    : mat('void main(){ gl_FragColor = vec4(texture2D(map, puv()).rgb * mix(1., .5, dim) * (1. - show) , 1.); }', clean);
   add(quadGeo(...sc.map(p => at(...p)), 16), slide, 1);
   // the editing window, projected on the same wall: blacks are lifted a little as on a real projector
   ui.material = mat('void main(){ gl_FragColor = vec4(texture2D(map, q).rgb * .95 + .012, show); }', uiTex, { transparent: true }); ui.geometry = quadGeo(...sc.map(p => at(...p)), 16); ui.position.set(0, 0, 0); ui.renderOrder = 2;
   viewer.material.transparent = true; viewer.material.depthTest = false; viewer.renderOrder = 3;
-  for (const l of BG.layers) {
+  for (const [li, l] of BG.layers.entries()) {
     const m = mat(`void main(){ vec2 u = puv(); vec4 c = vec4(0.);
       for (int i = 0; i < 12; i++) { float k = sqrt((float(i) + .5) / 12.) * blur, a = float(i) * 2.39996; vec4 s = texture2D(map, u + vec2(cos(a), sin(a) * size.x / size.y) * k); c += vec4(s.rgb * s.a, s.a) / 12.; }
-      vec3 n = mix(night(c.rgb), c.rgb, lit * dim) + c.rgb * accent * dim * .035; gl_FragColor = vec4(n, c.a) * fade; }`, await texOf(l.file), { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+      vec3 n = mix(night(c.rgb), c.rgb, lit * dim) + c.rgb * accent * dim * .035; gl_FragColor = vec4(n, c.a) * fade; }`, texOf(bg.layers[li]), { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
     m.uniforms.lit.value = l.lit || 0;
     const o = add(quadGeo(at(0, 0, l.depth), at(pw, 0, l.depth), at(pw, ph, l.depth), at(0, ph, l.depth)), m, 5); layers.push({ o, m, z: D - l.depth, blur: l.blur });
   }
@@ -172,13 +174,25 @@ const LAYOUT_BG = [
   [-.3, -.37, .6, .22], [.2, -.34, .9, .2], [.64, -.36, .8, .24], [-.55, .95, 1.5, .25], [.6, .96, 1.6, .25], [-.42, .28, 1.5, .16], [.38, .27, 1.6, .16], [.94, .24, 1.4, .2],
   [-.86, .25, 1.7, .18], [.17, .61, 1.9, .15], [.92, -.1, 2.1, .18], [.9, -.44, 1.9, .2], [-.93, .5, 2.6, .2], [.72, -.74, 3.35, .32], [-.2, -1, 3.4, .26], [.84, .52, 3.3, .26],
 ];
-const N = Math.min(LAYOUT.length, Math.max(cfg.cards, 1)), monitorPt = new THREE.Vector3(0, VIEW.y, SCRZ + .02);
-const sources = []; // every distinct photo / clip / placeholder
-for (let i = 0; i < (media.length || N); i++) sources.push(media.length ? await Promise.all(media[i].frames.map(loadImg)) : [placeholder(i, N)]);
-const cards = [];
+const N = Math.min(LAYOUT.length, Math.max(cfg.cards, 1)), STEP = N % 7 ? 7 : 5, monitorPt = new THREE.Vector3(0, VIEW.y, SCRZ + .02);
+if (!sources.length) sources = Array.from({ length: N }, (_, i) => [placeholder(i, N, FONT)]);
+// How well each place on the wall of cards is seen: on-screen area that no nearer card covers, less when out of focus.
+function placesByVisibility() {
+  const at = Array.from({ length: N }, (_, s) => { const [x, y, z, w] = BG ? place(LAYOUT_BG[s]) : LAYOUT[s]; return { s, x, y, z, w, h: w / 1.33, score: 0 }; }), v = new THREE.Vector3();
+  for (const t of [2, 2.8, 3.6, 4.4]) {
+    camera(t); const fd = cam.position.z - (BG ? .6 : .85);
+    const seen = at.map(c => { const d = cam.position.z - c.z; v.set(c.x, c.y, c.z).project(cam); return { c, d, x: v.x * ASP, y: v.y, w: c.w / (2 * TAN * d), h: c.h / (2 * TAN * d) }; }); // w, h are half sizes in clip units
+    for (const a of seen) { let n = 0;
+      for (let i = 0; i < 64; i++) { const x = a.x + ((i % 8) / 3.5 - 1) * a.w, y = a.y + ((i >> 3) / 3.5 - 1) * a.h;
+        if (Math.abs(x) < ASP && Math.abs(y) < 1 && !seen.some(b => b.d < a.d && Math.abs(x - b.x) < b.w && Math.abs(y - b.y) < b.h)) n++; }
+      a.c.score += a.w * a.h * (n / 64) ** 2 / (1 + 6 * Math.abs(a.d / fd - 1) ** 1.15 * .25 / a.c.w) ** 2; }
+  }
+  return at.sort((a, b) => b.score - a.score).map(c => c.s);
+}
+const best = bestFirst ? placesByVisibility() : null, cards = [];
 for (let i = 0; i < N; i++) {
   // step through the cards in an order that scatters neighbouring months across the depth
-  const slot = (i * 7) % N, [x, y, z, w0] = BG ? place(LAYOUT_BG[slot]) : LAYOUT[slot], frames = sources[i % sources.length], f = frames[0];
+  const slot = (i * STEP) % N, [x, y, z, w0] = BG ? place(LAYOUT_BG[slot]) : LAYOUT[slot], frames = sources[(best ? best.indexOf(slot) : i) % sources.length], f = frames[0];
   const ar0 = f.width / f.height, ar = clamp(ar0, .72, 1.6), w = w0 * Math.sqrt(ar / 1.33), h = w / ar;
   const tex = new THREE.Texture(f); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
   const m = new THREE.ShaderMaterial({ vertexShader: cardVS, fragmentShader: cardFS, transparent: true, depthWrite: false, depthTest: !BG, premultipliedAlpha: true, side: THREE.DoubleSide,
@@ -283,8 +297,8 @@ void main(){ vec3 c = texture2D(a, v).rgb + texture2D(b, v).rgb * bloom * (1. - 
 tTex.premultiplyAlpha = false;
 const run = (m, rt, clear = true) => { quad.material = m; renderer.setRenderTarget(rt); if (clear) renderer.clear(); renderer.render(qs, quadCam); };
 
-function frame(t, fps = 30) {
-  const fast = (t > .95 && t < 1.8) || (t > 4.95 && t < 7.8), S = +(q.get('sub') || (fast ? (t > 6.3 ? 8 : 12) : 1));
+function frame(t, fps = 30, sub) {
+  const fast = (t > .95 && t < 1.8) || (t > 4.95 && t < 7.8), S = !fast ? 1 : sub || (t > 6.3 ? 8 : 12); // motion-blur samples
   camera(t); drawViewer(t); renderer.setRenderTarget(accRT); renderer.setClearColor(0, 1); renderer.clear();
   for (let i = 0; i < S; i++) { const tt = t + (i / S) * .6 / fps; camera(tt); poseCards(tt); renderer.setRenderTarget(sceneRT); renderer.clear(); renderer.render(scene, cam); addM.uniforms.k.value = 1 / S; run(addM, accRT, false); }
   camera(t); drawTitle(t); tTex.needsUpdate = true;
@@ -296,5 +310,12 @@ finM.uniforms.f0.value = tTex; frame(0);
 const [f0c, f0g] = canvas2d(W, H); f0g.drawImage(renderer.domElement, 0, 0); first = f0c;
 const f0Tex = new THREE.CanvasTexture(f0c); f0Tex.generateMipmaps = false; f0Tex.minFilter = THREE.LinearFilter; finM.uniforms.f0.value = f0Tex;
 
-window.grab = (t, fps) => { frame(t, fps); return renderer.domElement.toDataURL('image/jpeg', .96).slice(23); };
-window.DUR = DUR; window.ready = true;
+const textures = new Set([uiTex, vTex, tTex, f0Tex]);
+function dispose() { // frees GPU memory but keeps the renderer, which the next scene may reuse
+  const mats = new Set([addM, briM, bluM, finM]);
+  scene.traverse(o => { o.geometry?.dispose(); if (o.material) mats.add(o.material); if (o.isInstancedMesh || o.isLight) o.dispose?.(); });
+  for (const m of mats) { if (m.map) textures.add(m.map); for (const u of Object.values(m.uniforms || {})) if (u.value?.isTexture && !u.value.isRenderTargetTexture) textures.add(u.value); m.dispose(); }
+  textures.forEach(x => x.dispose()); quad.geometry.dispose(); [sceneRT, accRT, bA, bB].forEach(x => x.dispose());
+}
+return { frame, dispose, renderer, canvas: renderer.domElement, width: W, height: H };
+}

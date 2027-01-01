@@ -1,5 +1,142 @@
-<!doctype html><meta charset="utf-8">
-<link rel="stylesheet" href="/node_modules/@fontsource-variable/noto-sans-tc/wght.css">
-<style>body{margin:0;background:#000}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
-<script type="module" src="/scene.js"></script>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年度回顧產生器</title>
+<meta name="description" content="選照片、改文字，直接在瀏覽器做出 9 秒直式年度回顧影片。照片不會上傳。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2335d0c8'/%3E%3Crect x='10' y='5' width='12' height='22' rx='2' fill='%23101314'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--accent:#35d0c8;--on:#0d1516;--bg:light-dark(#fff,#121516);--ink:light-dark(#14191a,#eef2f2);--soft:light-dark(#eef1f1,#1f2425);--mute:light-dark(#566062,#a3adaf);--bad:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1{font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:0 0 10px}
+h2{font-weight:900;font-size:21px;line-height:1.3;margin:0 0 12px}
+p{margin:0 0 12px}.hint{color:var(--mute);font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);cursor:pointer;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);font-size:18px;min-height:54px;width:100%}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100vh}
+.stage{background:var(--accent);color:var(--on)}
+.stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.screen{position:relative;height:min(calc(100vh - 130px),160vw);aspect-ratio:9/16;max-width:100%;background:#08090b;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgb(0 0 0/.28)}
+.screen canvas,.screen video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.note{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;padding:24px;font-weight:700}
+.bar{display:flex;gap:10px;align-items:center;width:min(100%,420px)}
+.bar button{background:var(--on);color:#fff;flex:none}.bar input{flex:1;accent-color:var(--on);height:44px}
+.bar :focus-visible{outline-color:var(--on)}
+.panel{padding:clamp(24px,4vw,56px) max(4vw,16px) 64px;max-width:820px}
+section{padding-block:26px;border-top:1px solid var(--soft)}
+.drop{display:block;border:2px dashed var(--mute);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;font-weight:700}
+.drop:hover,.drop.over{background:var(--soft)}.drop span{display:block}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.file{position:absolute;opacity:0;width:1px;height:1px}
+#list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+#list li{background:var(--soft);border-radius:12px;overflow:hidden;position:relative}
+#list li.drag{opacity:.4}#list li.to{outline:3px solid var(--accent)}
+#list img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#08090b;display:block;cursor:grab}
+#list b{position:absolute;top:6px;left:6px;background:var(--accent);color:var(--on);border-radius:6px;padding:0 8px;font-size:14px}
+.ops{display:flex}.ops button{flex:1;padding:0;border-radius:0;background:none;font-size:14px}.ops button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.ops svg{width:18px;height:18px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+label.f{display:block;font-size:14px;font-weight:700}
+input[type=text],select{display:block;width:100%;min-height:46px;margin-top:4px;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:17px}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.pick label{position:relative;cursor:pointer}.pick input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:46px;padding:6px 16px;border-radius:10px;background:var(--soft);font-weight:700}
+.pick :checked+span{background:var(--ink);color:var(--bg)}.pick :focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.sw span{width:46px;padding:0;background:var(--c)}.sw :checked+span{background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+input[type=color]{width:60px;height:46px;border:0;border-radius:10px;padding:0;background:none;cursor:pointer}
+.err{color:var(--bad);font-weight:700}
+progress{width:100%;height:14px;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.row{display:flex}#orderHint{margin-top:12px}
+dialog{border:0;border-radius:18px;padding:20px;background:var(--bg);color:var(--ink);width:min(94vw,520px)}dialog::backdrop{background:rgb(0 0 0/.65)}
+#crop{display:block;width:100%;height:min(52vh,420px);touch-action:none;cursor:move;background:#08090b;border-radius:12px}
+a{color:inherit}footer{font-size:14px;color:var(--mute);border-top:1px solid var(--soft);padding-top:20px}
+@media(max-width:820px){main{display:block}.stick{position:static;height:auto;padding:16px}.screen{height:62vh;max-height:620px}.panel{max-width:none}}
+@media(prefers-color-scheme:dark){.screen{box-shadow:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
+</head>
+<body>
+<main>
+<div class="stage"><div class="stick">
+  <div class="screen" id="screen"><div class="note" id="note">載入動畫中</div></div>
+  <div class="bar" id="bar"><button id="play" type="button">播放</button><input id="seek" type="range" min="0" max="9" step="0.01" value="3.4" aria-label="時間軸"><button id="mute" type="button" aria-pressed="false">靜音</button></div>
+</div></div>
+<div class="panel">
+  <h1>年度回顧產生器</h1>
+  <p>選照片、改文字，做出一支 9 秒的直式影片。</p>
+  <p class="hint">照片只在這台裝置上處理，不會上傳。重新整理網頁後，照片要再選一次。</p>
+
+  <section>
+    <h2>照片 <span id="count">0／24</span></h2>
+    <label class="drop" id="drop"><input class="file" id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple><span>選擇照片</span><span class="hint">可一次選多張，也可以拖進來。建議 12 到 24 張。</span></label>
+    <p class="err" id="fileErr" role="alert" hidden></p>
+    <ol id="list"></ol>
+    <p class="hint" id="orderHint" hidden>排越前面的照片，在畫面上越大、越清楚。人太小或被切到時，按「裁切」調整。</p>
+    <button id="clear" type="button" hidden>全部移除</button>
+  </section>
+
+  <section>
+    <h2>文字</h2>
+    <div class="two">
+      <label class="f">今年<input id="year" type="text" maxlength="4" autocomplete="off"></label>
+      <label class="f">今年上方的字<input id="topText" type="text" maxlength="8" autocomplete="off"></label>
+      <label class="f">明年<input id="nextYear" type="text" maxlength="4" autocomplete="off"></label>
+      <label class="f">明年上方的字<input id="nextTopText" type="text" maxlength="8" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>主色</h2>
+    <div class="pick sw" id="swatches"></div>
+    <label class="row f">自訂顏色 <input id="accent" type="color"></label>
+  </section>
+
+  <section>
+    <h2>背景</h2>
+    <div class="pick"><label><input type="radio" name="bg" id="bg-room" value="room"><span>夜晚的書房</span></label><label><input type="radio" name="bg" id="bg-photo" value="photo"><span>用我的照片</span></label></div>
+    <div id="bgBox" hidden>
+      <label class="drop"><input class="file" id="bgFile" type="file" accept="image/jpeg,image/png,image/webp"><span id="bgName">選擇背景照片</span><span class="hint">橫式、中間有空牆或天空的照片效果最好。</span></label>
+      <label class="f" style="margin-top:12px">畫面中心（左右移動）<input id="bgX" type="range" min="0" max="100" value="50"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>音樂</h2>
+    <div class="pick"><label><input type="radio" name="music" id="music-beat" value="beat"><span>內建節拍</span></label><label><input type="radio" name="music" id="music-own" value="own"><span>我的音樂</span></label><label><input type="radio" name="music" id="music-none" value="none"><span>沒有聲音</span></label></div>
+    <div id="musicBox" hidden>
+      <label class="drop"><input class="file" id="musicFile" type="file" accept="audio/*"><span id="musicName">選擇音樂檔</span><span class="hint">請用你有權使用的音樂。</span></label>
+      <label class="f" style="margin-top:12px">從第 <span id="startText">0</span> 秒開始<input id="start" type="range" min="0" max="0" step="0.5" value="0"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>做成影片</h2>
+    <div class="pick"><label><input type="radio" name="size" id="size-1080" value="1080"><span>1080×1920</span></label><label><input type="radio" name="size" id="size-720" value="720"><span>720×1280，較快</span></label></div>
+    <button class="main" id="make" type="button" disabled>產生影片</button>
+    <div id="busy" hidden><p id="status" aria-live="polite">準備中</p><progress id="prog" max="1" value="0"></progress><p class="hint">完成前請讓這個頁面留在最前面。</p><button id="cancel" type="button">取消</button></div>
+    <p class="err" id="makeErr" role="alert" hidden></p>
+    <div id="done" hidden><p id="doneText"></p><div class="row"><button class="main" id="save" type="button">下載影片</button><button id="share" type="button">分享或存到相簿</button><button id="back" type="button">回到編輯</button></div></div>
+  </section>
+  <footer>建議使用最新版的 Chrome、Edge 或 Safari。從 LINE 或 Facebook 開啟時，請改用外部瀏覽器，才能下載影片。</footer>
+</div>
+</main>
+<dialog id="cropBox" aria-labelledby="cropTitle">
+  <h2 id="cropTitle">裁切照片</h2>
+  <canvas id="crop"></canvas>
+  <label class="f" style="margin-top:12px">放大<input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+  <div class="pick" id="ratios"></div>
+  <div class="row"><button class="main" id="cropOk" type="button" style="width:auto">套用</button><button id="cropNo" type="button">取消</button></div>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
