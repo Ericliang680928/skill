@@ -5,5 +5,6 @@
   "nextTopText": "你好",
   "accent": "#35d0c8",
   "lamp": "#ff9d45",
-  "cards": 24
+  "cards": 24,
+  "background": "reading-club"
 }

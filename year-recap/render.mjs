@@ -20,7 +20,7 @@ const media = files.map((f, i) => {
 });
 console.log(files.length ? `${files.length} photos/clips` : 'no photos found, using placeholders');
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/media.json') return res.setHeader('content-type', types['.json']), res.end(JSON.stringify(media));
