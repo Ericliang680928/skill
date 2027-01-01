@@ -15,3 +15,4 @@ Personal collection of Claude skills.
 | [hallmark](skills/hallmark/SKILL.md) | 網頁設計 skill：50 個主題、自動檢查「AI 味」版面（瀏覽器多寬度實測），支援 redesign / audit。Source: [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT). |
 | [book-to-skill](skills/book-to-skill/SKILL.md) | 把書（PDF、EPUB、DOCX、Markdown、HTML、RTF）或公司手冊、SOP 拆成 skill：每章重點、名詞表、做法整理、速查表。生成答案的準確度官方尚未測量，別人的書轉成的 skill 僅供個人使用。Source: [virgiliojr94/book-to-skill](https://github.com/virgiliojr94/book-to-skill) (MIT). |
 | [filee](skills/filee/SKILL.md) | 離線轉檔：用 Filee 指令在自己的電腦批次轉換圖片、文件、PDF、試算表與影音，含 HEIC 轉 JPG、報價單轉 PDF、PDF 表格轉 Excel 的做法與檢查重點；需先安裝 Filee。Adapted from [KnifeLemon/Filee](https://github.com/KnifeLemon/Filee) (MIT). |
+| [hf-model-finder](skills/hf-model-finder/SKILL.md) | 抱抱臉找模型：說出想做什麼，就到 Hugging Face 找開源模型、判斷電腦跑不跑得動、查能不能商用，並給一行 Ollama 安裝指令；只需要 Python 3，要能連到 huggingface.co。 |
