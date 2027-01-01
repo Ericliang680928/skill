@@ -212,7 +212,7 @@ async function makeVideo() {
   exporting = false; lock(false); $('busy').hidden = true; if (!result) $('bar').style.visibility = ''; if (stale) { stale = false; refresh(); }
 }
 function finish(blob, codec) {
-  const file = new File([blob], `年度回顧_${S.year || 'recap'}.mp4`, { type: 'video/mp4' }), v = document.createElement('video');
+  const file = new File([blob], `year-recap-${S.year.replace(/\W/g, '') || 'video'}.mp4`, { type: 'video/mp4' }), v = document.createElement('video');
   result = { file, url: URL.createObjectURL(blob), v }; Object.assign(v, { src: result.url, controls: true, loop: true, playsInline: true }); $('screen').append(v);
   $('doneText').textContent = `影片做好了，${(blob.size / 1048576).toFixed(1)} MB，可以在上面的畫面播放。${codec === 'avc' ? '' : '這個瀏覽器做出的格式較新，部分 App 可能打不開。'}`;
   $('share').hidden = !navigator.canShare?.({ files: [file] }); $('done').hidden = false;
