@@ -39,3 +39,18 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## threads-downloader
+
+自製的 Threads 圖片/影片下載器:貼上公開貼文的網址、`/share/` 分享連結或貼文代碼,預覽後下載。只需要 Node.js 20 以上,沒有其他套件。
+
+```
+cd threads-downloader
+npm start        # 打開 http://127.0.0.1:3000
+npm test
+```
+
+- 運作方式:伺服器讀取公開貼文頁 → 從內嵌 JSON 找出該貼文的最大尺寸圖片與影片 → 經由本機代理下載(只允許 Meta 的 CDN)。
+- 私人、已刪除或需要登入的貼文無法下載;Threads 改版時,可能要調整 `core.mjs` 的 `extractPost`。
+- 預設只有本機能連。要在手機使用,需部署到有 HTTPS 的主機(設 `HOST=0.0.0.0`),並自行加上存取保護。
+- 請只下載自己的內容,或已取得作者同意的內容。

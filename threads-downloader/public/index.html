@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threads 下載器</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f1;--fg:#1c1d1a;--dim:#64665e;--card:#fff;--line:#d9d8d0;--accent:#1f5c45;--on:#fff;--err:#a3291c}
+@media(prefers-color-scheme:dark){:root{--bg:#161815;--fg:#eceae2;--dim:#a2a498;--card:#20231f;--line:#383c35;--accent:#8fd0b1;--on:#10261c;--err:#ff9d8f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:860px;margin:auto;padding:clamp(28px,7vw,72px) 16px 48px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.2;margin:0 0 8px}
+p{margin:0}.dim{color:var(--dim)}
+form{display:flex;gap:8px;margin:28px 0 12px}
+input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+button,.btn{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:8px;background:var(--accent);color:var(--on);cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap}
+button:disabled{opacity:.55;cursor:default}
+.ghost{background:none;color:var(--accent);border:1px solid var(--line);padding:8px 14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#status{min-height:1.6em}#status.err{color:var(--err)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+li{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+li img,li video{width:100%;aspect-ratio:4/5;object-fit:contain;background:#0e0f0d;display:block}
+li div{padding:12px;display:grid;gap:10px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:480px){form{flex-direction:column}}
+</style>
+<main>
+  <h1>Threads 下載器</h1>
+  <p class="dim">貼上公開貼文的網址、分享連結或貼文代碼,取得裡面的圖片與影片。</p>
+  <form id="form">
+    <input id="url" aria-label="Threads 貼文網址或代碼" placeholder="https://www.threads.com/@帳號/post/…" autocomplete="off" required>
+    <button id="go">解析貼文</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="result" hidden>
+    <div class="head"><strong id="user"></strong>
+      <div class="row"><button class="ghost" id="copy" type="button">複製文字</button><button class="ghost" id="all" type="button">全部下載</button></div>
+    </div>
+    <p id="text"></p>
+    <ul id="list"></ul>
+  </section>
+  <footer class="dim">請只下載自己的內容,或已取得作者同意的內容。</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const say = (msg, err = false) => { $('status').textContent = msg; $('status').classList.toggle('err', err); };
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const media = (url, name) => '/api/media?' + new URLSearchParams(name ? { url, name } : { url });
+let post;
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('go').disabled = true; $('result').hidden = true; say('正在讀取貼文…');
+  try {
+    const res = await fetch('/api/post?' + new URLSearchParams({ url: $('url').value }));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    post = data; render();
+    say(`找到 ${post.media.length} 個檔案`);
+  } catch (err) {
+    say(err instanceof TypeError ? '連不上下載器,請確認程式仍在執行' : err.message, true);
+  } finally { $('go').disabled = false; }
+});
+
+function render() {
+  $('user').textContent = '@' + (post.user ?? '未知');
+  $('text').textContent = post.text;
+  $('copy').hidden = !post.text;
+  $('all').hidden = post.media.length < 2;
+  ready.delete($('all')); $('all').textContent = '全部下載';
+  $('list').replaceChildren(...post.media.map((m, i) => {
+    const label = (m.type === 'video' ? '影片' : '圖片') + ` ${i + 1}`;
+    const li = el('li', {}), box = el('div', {});
+    li.append(m.type === 'video'
+      ? el('video', { src: media(m.url), poster: m.thumb ? media(m.thumb) : '', controls: true, preload: 'none', playsInline: true })
+      : el('img', { src: media(m.url), alt: label, loading: 'lazy' }));
+    box.append(el('span', { className: 'dim', textContent: label + (m.width && m.height ? ` · ${m.width}×${m.height}` : '') }),
+      el('a', { className: 'btn', href: media(m.url, `${post.user ?? 'threads'}_${post.code}_${i + 1}`), download: '', textContent: '下載' }));
+    li.append(box);
+    return li;
+  }));
+  $('result').hidden = false;
+}
+
+// iPhone / iPad:先抓完檔案,再開分享選單,才能存進「照片」。其他裝置用一般下載。
+const canShareFiles = (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !!navigator.canShare;
+const ready = new WeakMap(); // 按鈕 → 已抓好的檔案
+async function shareFiles(btn, links) {
+  if (btn.dataset.busy) return;
+  btn.dataset.busy = '1';
+  const label = btn.dataset.label ??= btn.textContent;
+  try {
+    if (!ready.has(btn)) {
+      btn.textContent = '準備中…';
+      ready.set(btn, await Promise.all(links.map(async (a) => {
+        const res = await fetch(a.href);
+        if (!res.ok) throw new Error((await res.json()).error);
+        const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition'))[1];
+        return new File([await res.blob()], name, { type: res.headers.get('content-type') });
+      })));
+    }
+    await navigator.share({ files: ready.get(btn) });
+    btn.textContent = label;
+  } catch (err) {
+    // 抓檔太久時 Safari 會要求重新點一次;檔案已備妥,再點就會立刻開選單。
+    if (err.name === 'NotAllowedError') btn.textContent = '再點一次儲存';
+    else { btn.textContent = label; if (err.name !== 'AbortError') say('儲存失敗:' + err.message, true); }
+  } finally { delete btn.dataset.busy; }
+}
+$('list').addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (a && canShareFiles) { e.preventDefault(); shareFiles(a, [a]); }
+});
+
+$('all').addEventListener('click', async () => {
+  if (canShareFiles) return shareFiles($('all'), [...$('list').querySelectorAll('a')]);
+  $('all').disabled = true;
+  for (const a of $('list').querySelectorAll('a')) { a.click(); await new Promise((r) => setTimeout(r, 800)); }
+  $('all').disabled = false;
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(post.text); say('已複製文字'); } catch { say('無法複製,請手動選取文字', true); }
+});
+</script>
+</html>
