@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>我的工作台</title>
+<meta name="claude:search" content="個人工作台測試版，把公司食材生意、社團會務、個人接案與家庭行程放在同一處。可以處理今日優先事項、切換訊息狀態、看週曆與月曆、推進案件、追蹤收付款，並產生報價單、催款、活動通知與追問訊息。淺灰底、柔和漸層圓角卡片與彈性微動畫，手機與電腦皆可用。Freelancer dashboard, CRM, planner, to-do demo with sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f5,#15151a);--card:light-dark(#fff,#212128);--soft:light-dark(#f1f0f6,#2d2d37);
+--ink:light-dark(#1f1e27,#f2f1f7);--mut:light-dark(#656371,#b1afbe);--line:light-dark(#e9e8ef,#363641);
+--pur:light-dark(#5b4699,#bdaaf5);--hot:light-dark(#c2323c,#ff9a97);--hotbg:light-dark(#ffecec,#47272c);
+--mi:light-dark(#dd8411,#d9881f);--club:light-dark(#4a95e0,#4f97e6);--pj:light-dark(#c93a5a,#e0506f);--me:light-dark(#6a3fb0,#7d4fd0);
+--vio:light-dark(#8f78e0,#9a84e6);--g-mi:light-dark(#ffb648,#a86a14);--g-club:light-dark(#79bbff,#2f6cae);--g-pj:light-dark(#ff9096,#a8434c);--g-me:light-dark(#bfa0ff,#6c4fb8);
+--btn:light-dark(linear-gradient(#45444d,#1b1a22),linear-gradient(#45444d,#1b1a22));
+--q:cubic-bezier(.22,1.38,.35,1);--qq:cubic-bezier(.18,1.5,.34,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.3;font-weight:700;text-wrap:balance}h1{font-size:32px}h2{font-size:20px}h3{font-size:17px}p{margin:0}
+.num{font-size:34px;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;transition:transform .39s var(--q),background-color .2s,box-shadow .22s}
+button:active{transform:scale(.94)}
+:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px}
+textarea{resize:vertical;line-height:1.7}label{display:grid;gap:4px;font-size:14px;color:var(--mut)}label>*{color:var(--ink);font-size:16px}
+.app{display:grid;grid-template-columns:78px minmax(0,1fr);gap:22px;max-width:1400px;margin:auto;padding:16px 20px;align-items:start}
+nav{position:sticky;top:16px;height:calc(100vh - 32px);padding:20px 8px;display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:30px;box-shadow:0 4px 20px #1a173008}
+.brand{font-weight:900;font-size:18px;line-height:1.1;text-align:center;padding-bottom:14px}
+nav button,.seg button{position:relative;z-index:0}
+nav button::before,.seg button::before{content:"";position:absolute;inset:0;border-radius:18px;z-index:-1}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 0;font-size:13px;color:var(--mut)}
+nav button:hover{transform:translateY(-2px)}nav [aria-current]{color:var(--ink);font-weight:700}nav [aria-current]::before{background:var(--soft)}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+nav svg{transition:transform .39s var(--qq)}nav [aria-current] svg{transform:scale(1.14)}
+nav i{position:absolute;top:2px;right:8px;font-style:normal;font-size:13px;font-weight:500;background:var(--hot);color:light-dark(#fff,#2a0d0d);border-radius:20px;padding:0 6px;line-height:19px}
+.wrap{padding-bottom:40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.find{flex:0 1 360px;margin-right:auto;justify-content:flex-start;color:var(--mut)}.find kbd{margin-left:auto;font:13px inherit;background:var(--soft);border-radius:8px;padding:2px 8px}
+.pill{background:var(--card);border-radius:22px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.pill:hover{transform:translateY(-2px);box-shadow:0 6px 16px #1a173014}.pill:active{transform:scale(.94)}.top .pill:not(.find){min-width:44px}
+.go,.sun{background:var(--btn)!important;color:#fff!important;box-shadow:0 4px 10px #1a17302e,inset 0 1px #ffffff2e;font-weight:500}.soft{background:var(--soft)}
+.doms{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 18px;scrollbar-width:none}.doms>*{flex:none}.doms .pill{font-size:15px}
+.doms [aria-pressed=true]{box-shadow:inset 0 0 0 1.8px var(--ink);font-weight:500}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+.card{background:var(--card);border-radius:26px;padding:22px}
+.wash{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--w,var(--vio)) 13%,transparent),transparent 75%),var(--card)}
+.tint{background:linear-gradient(160deg,transparent 45%,color-mix(in srgb,var(--w) 16%,transparent)),var(--card);transition:background .3s}
+.glow{position:relative;overflow:hidden;background:radial-gradient(95% 110% at 82% -12%,color-mix(in srgb,var(--w) 62%,var(--card)) 0,color-mix(in srgb,var(--w) 26%,var(--card)) 48%,var(--card) 82%);border-radius:26px;padding:16px 18px;text-align:left;width:100%}
+.glow::after{content:"";position:absolute;right:34px;top:14px;width:26px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 18'%3E%3Cpath fill='%23fff' d='M8 4q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7zM21 0q.5 3 4 3.500-3.500.5-4 4-.5-3.500-4-4 3.500-.5 4-3.500z'/%3E%3C/svg%3E") no-repeat;opacity:.95}
+button.glow{transition:transform .39s var(--q),box-shadow .2s}button.glow:hover{transform:translateY(-4px);box-shadow:0 12px 26px #1a173014}button.glow:active{transform:scale(.97)}
+button.glow[aria-pressed=true]{box-shadow:inset 0 0 0 1.8px var(--ink)}
+.glow header{display:flex;align-items:center;gap:10px;font-size:15px}.glow header span{width:34px;height:34px;border-radius:11px;background:var(--card);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}.glow header svg{width:18px;height:18px}
+.glow .num{margin-top:8px}.glow .num small{font-size:14px;color:var(--mut);font-weight:400;margin-left:6px}
+.go2{position:absolute;right:16px;bottom:34px;width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .28s var(--qq),background .18s}.go2 svg{width:16px;height:16px}
+.glow:hover .go2{transform:translateX(3px)}[aria-pressed=true] .go2{background:#23222b;color:#fff}
+.grid{display:grid;gap:16px}.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}.home>.l,.home>.r{display:grid;gap:16px}.home>.l{grid-column:span 2}.home>.r{grid-column:span 2}
+@media(min-width:1100px){.home{grid-template-columns:repeat(20,minmax(0,1fr))}.home>.glow{grid-column:span 5}.home>.l{grid-column:span 11}.home>.r{grid-column:span 9}}
+.enter>*,.enter .home>*{animation:arr .42s cubic-bezier(.2,.82,.25,1.2) backwards}.enter .home>*:nth-child(2){animation-delay:.04s}.enter .home>*:nth-child(3){animation-delay:.08s}.enter .home>*:nth-child(n+4){animation-delay:.12s}
+@keyframes arr{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.hd h2,.hd h3{margin-right:auto}
+.lead h2{font-size:24px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);width:100%;transition:transform .39s var(--q),opacity .3s}
+.row:last-child{border:0}.row>div{flex:1}.row b{font-weight:500;display:block;overflow-wrap:anywhere}button.row:hover{transform:translateX(4px)}
+.row small,.sm{font-size:14px;color:var(--mut)}.hot{color:var(--hot)!important;font-weight:500}
+.row .pill{padding:0 14px;font-size:15px;background:var(--soft)}.row .pill.q{background:none;color:var(--mut);padding:0 8px}
+form.f,.stackf{gap:12px}.stackf{display:grid}
+.ck{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;margin-left:-8px}
+.ck::before{content:"";width:26px;height:26px;border-radius:9px;border:2px solid color-mix(in srgb,var(--w,var(--vio)) 70%,var(--ink));background:color-mix(in srgb,var(--w,var(--vio)) 14%,transparent);transition:.35s var(--qq)}
+.ck:hover::before{transform:scale(1.14)}.out .ck::before{background:var(--w,var(--vio));transform:scale(1.4) rotate(12deg)}
+.out{opacity:0;transform:translateX(44px) scale(.96);transition-delay:.18s}
+.beat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.beat button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:196px;padding:8px 0;border-radius:18px}
+.beat [aria-pressed=true]{background:var(--card);box-shadow:0 6px 20px #1a173014}.beat small{font-size:14px;color:var(--mut)}
+.beat i{width:32px;height:25px;border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 3px #ffffff30;transition:transform .39s var(--qq)}.beat button:hover i{transform:scale(1.1)}
+.enter .beat i{animation:gro .58s cubic-bezier(.19,.92,.25,1.18) backwards;animation-delay:calc(var(--n)*50ms)}@keyframes gro{from{opacity:0;transform:translateY(24px) scale(.4)}}
+.beat hr{width:80%;border:0;border-top:2px solid var(--line);margin:3px 0}.beat strong{font-weight:600;border-radius:11px;padding:2px 8px}.beat [aria-pressed=true] strong{background:#23222b;color:#fff}
+.ev{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:11px 2px;width:100%;text-align:left;border-bottom:1px solid var(--line)}.ev:last-child{border:0}.ev:hover{transform:translateX(4px)}.ev time{font-variant-numeric:tabular-nums}
+.warn{background:var(--hotbg);border-radius:18px;padding:10px 14px;font-size:15px;margin:8px 0}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:linear-gradient(color-mix(in srgb,var(--w) 20%,var(--card)),var(--card) 190px);border-radius:26px;padding:14px}.col h3{padding:4px 6px 12px}
+.msg{background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 0 0 1px var(--line);transition:transform .39s var(--q),box-shadow .2s}.msg:hover{transform:translateY(-3px);box-shadow:0 10px 22px #1a173014}
+.msg>button{display:block;text-align:left;padding:0;width:100%}.msg p{margin:6px 0 8px;overflow-wrap:anywhere}.msg select{margin-top:8px}
+.tag{font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.seg{display:flex;gap:2px;background:var(--soft);padding:4px;border-radius:20px;overflow-x:auto}.seg button{padding:0 14px;white-space:nowrap;flex:1 0 auto;font-size:15px}.seg button::before{border-radius:16px}
+.seg [aria-pressed=true]{color:var(--pur);font-weight:600}.seg [aria-pressed=true]::before{background:var(--card);box-shadow:0 2px 8px #1a173014}#segm{display:none;margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal>span{text-align:center;font-size:14px;color:var(--mut)}
+.day{background:color-mix(in srgb,var(--soft) 65%,transparent);border-radius:16px;min-height:96px;padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.day:hover{transform:scale(1.03)}.day.off{opacity:.6}.day[aria-pressed=true]{background:var(--card);box-shadow:0 6px 20px #1a173018,inset 0 0 0 1.8px var(--ink)}
+.day strong{font-weight:600;align-self:flex-start;border-radius:10px;padding:0 6px}.day.now strong{background:#23222b;color:#fff}
+.day em{font-style:normal;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:4px}.day em .dot{width:8px;height:8px}.week .day{min-height:210px}
+.steps{display:flex;gap:4px;margin:16px 0 8px}.steps span{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--w) 15%,var(--soft));transition:background .4s}.steps .on{background:var(--c,var(--w));box-shadow:inset 0 0 0 2px #ffffff30}
+.case{padding:20px}.bars{display:flex;align-items:flex-end;gap:6px;height:210px;border-bottom:1.5px solid var(--line)}
+.bars>button{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0;border-radius:10px 10px 0 0;min-height:0}.bars>button:hover,.bars>button:focus{background:var(--soft)}
+.bars i{width:42%;max-width:16px;border-radius:4px 4px 0 0;background:var(--vio);transform-origin:bottom}.enter .bars i{animation:up .58s cubic-bezier(.19,.92,.25,1.18) backwards}@keyframes up{from{transform:scaleY(0)}}.p{background:light-dark(#c6c4cf,#62606e)!important}
+.ax{display:flex;gap:6px;font-size:13px;color:var(--mut)}.ax span{flex:1;text-align:center}.key{display:inline-flex;gap:6px;align-items:center;font-size:14px}.key i{width:12px;height:12px;border-radius:4px;background:var(--vio)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .pill{background:var(--soft);padding:0 14px}.chips .ok{background:color-mix(in srgb,var(--club) 24%,var(--card));font-weight:500}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 72px 110px 44px;gap:6px;margin-bottom:8px}.it input{padding:8px}
+.paper{background:#fff;color:#1f1e27;border-radius:16px;padding:28px;box-shadow:0 14px 34px #1a173014;color-scheme:light}.paper h2{font-size:26px;margin-bottom:12px}.tot{text-align:right;margin:14px 0}
+dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:88vh;padding:24px;overflow:auto}
+dialog[open]{animation:pop .42s cubic-bezier(.2,.82,.25,1.2)}@keyframes pop{from{opacity:0;transform:translateY(36px) scale(.95)}}dialog::backdrop{background:#2a293066;backdrop-filter:blur(8px)}
+.ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.ft .pill{background:var(--soft)}
+#toast{position:fixed;inset:auto auto 28px 50%;translate:-50% 0;margin:0;border:0;background:#23222b;color:#fff;border-radius:26px;padding:6px 8px 6px 20px;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px)}
+#toast:popover-open{display:flex;animation:pop .42s var(--q)}#toast button{background:#ffffff26;border-radius:20px;padding:0 14px;white-space:nowrap}#toast [hidden]{display:none}#toast span{padding:9px 12px 9px 0}
+.note{font-size:14px;color:var(--mut);margin-top:22px}
+@media(max-width:1099px){.home>.l,.home>.r{grid-column:1/-1}}
+@media(max-width:860px){.app{display:block;padding:12px 14px}.wrap{padding-bottom:110px}.top{margin-bottom:16px}.find{flex:0 0 44px;padding:0 11px;margin-left:auto;margin-right:0}.find span,.find kbd{display:none}.brandm{display:block!important}
+nav{position:fixed;inset:auto 10px 10px;height:auto;flex-direction:row;padding:6px;gap:2px;border-radius:30px;z-index:5;box-shadow:0 8px 30px #1a173030}nav .brand{display:none}nav button{flex:1;padding:6px 0}nav button::before{border-radius:24px}nav i{right:auto;left:calc(50% + 6px);top:0}#toast{bottom:96px}
+.two{grid-template-columns:minmax(0,1fr)}.three,.board,.four{grid-template-columns:repeat(2,minmax(0,1fr))}.home>.l{order:-1}.home>.r{order:2}.home>.l{display:contents}.home>.l>*{grid-column:1/-1}.home>.l>.lead{order:-1}.home>.glow{grid-column:span 2}.home>.l>.rhythm{order:3}}
+@media(max-width:600px){h1{font-size:24px}.card{padding:16px}.num{font-size:27px}.glow{padding:13px}.go2{right:12px;width:28px;height:28px}.home>.glow,.home{gap:10px}
+.three,.board{grid-template-columns:minmax(0,1fr)}#segm{display:flex}.col:not(.cur){display:none}
+.lead .row{flex-wrap:wrap;gap:0 8px}.lead .row>div{flex:1 1 60%}.lead .row .act{margin-left:44px}
+.hd .pill{padding:0 12px}.hd .seg button{padding:0 10px}.wrap .hd:has(.seg){gap:6px}.hd:has(.seg) h2{width:100%}.cal{gap:4px}.day{min-height:60px;padding:5px;align-items:center;flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center}.day strong{margin:0 8px}.day em{font-size:0;gap:0}.week .day{min-height:76px}
+.it{grid-template-columns:minmax(0,1fr) 58px 84px 44px}.paper{padding:18px}.bars,.ax{gap:2px}.ax span:nth-child(even){visibility:hidden}}
+@media(max-width:600px){.home{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,::backdrop{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="nav" aria-label="主選單"></nav>
+<div class="wrap">
+<header class="top"><strong class="brandm" style="display:none;font-weight:900;font-size:18px">工作台</strong>
+<button class="pill find" data-a="search" aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>搜尋案件、客戶或款項</span><kbd>⌘ K</kbd></button>
+<button class="pill" data-a="hide" id="hideb"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="pill" data-a="who" id="whob"></button>
+<button class="pill go" data-a="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>記一筆</button></header><h1 id="ttl">我的工作台</h1>
+<div class="doms" id="doms"></div>
+<main id="main"></main>
+<p class="note">測試版：人名、金額、訊息都是虛構的，沒有連接任何帳號。你的操作只存在這個瀏覽器。<button data-a="reset" style="text-decoration:underline">重新載入測試資料</button></p>
+</div></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" popover="manual"><span></span><button data-a="undo" hidden>復原</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const day=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},add=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date()),D=n=>add(today(),n),diff=s=>Math.round((day(s)-day(today()))/864e5);
+const WD='日一二三四五六',md=s=>{const d=day(s);return`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`};
+let raw=0;const rel=s=>{const n=diff(s);return n<0?`逾期 ${-n} 天`:n==0?'今天到期':n==1?'明天到期':md(s)+' 到期'};
+const m$=n=>!raw&&S.hide?'$•••':'$'+Math.round(n).toLocaleString('en-US'),wan=n=>S.hide?'•••':(n/1e4).toFixed(n>=1e6?0:1).replace(/\.0$/,'')+' 萬';
+const uid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const DOM={mi:'米樂家',club:'社團會務',pj:'個人接案',me:'個人家庭'};
+const STG={mi:['詢價','報價','訂單','出貨','對帳','收款'],club:['籌備','通知','報名','執行','結案'],pj:['需求','報價','訂金','製作','交件','尾款'],me:['準備','進行','完成']};
+const MST={reply:'待我回覆',quote:'待報價',wait:'等對方回覆',done:'已處理'},SRC=['LINE 個人','LINE 群組','LINE 官方','Gmail','電話','當面'];
+const ROLE={boss:{n:'我',doms:['mi','club','pj','me'],pay:1,d:'看得到全部'},yun:{n:'小芸',doms:['mi'],pay:0,d:'米樂家業務，看不到付款與其他單位'},zhe:{n:'阿哲',doms:['club'],pay:1,d:'社團秘書，只看得到社團會務'}};
+const VIEW={today:['首頁','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],inbox:['訊息','M4 5h16v11H9l-5 4z'],calendar:['行事曆','M4 6h16v14H4zM4 11h16M8 3v4M16 3v4'],cases:['案件','M4 5h5v14H4zM10 5h5v9h-5zM16 5h4v6h-4z'],money:['款項','M3 7h18v12H3zM3 11h18M7 15h4'],docs:['文件','M6 3h9l4 4v14H6zM9 12h7M9 16h7']};
+
+const seed=()=>{const ts=(d,h)=>Date.now()-(d*24+h)*36e5,mem=(s,n)=>s.split(' ').map((x,i)=>({n:x,paid:i<n}));
+return{v:1,role:'boss',dom:'all',snooze:{},quotes:[],
+cases:[
+{id:'c1',dom:'mi',name:'青禾早午餐 新店食材',who:'青禾 林店長',stage:0,due:D(1),block:'對方要先看到報價',owner:'boss'},
+{id:'c2',dom:'mi',name:'小山便當 每月供貨',who:'小山便當 陳老闆',stage:4,due:D(-6),block:'對帳單差 2 箱，等對方確認',owner:'yun'},
+{id:'c3',dom:'mi',name:'禾豐幼兒園 營養午餐',who:'禾豐 許主任',stage:3,due:D(3),block:'',owner:'yun'},
+{id:'c4',dom:'club',name:'下個月例會',who:'社團幹部',stage:2,due:D(12),block:'還有人沒回報名',owner:'zhe',place:'市區會館 2 樓',start:'18:30',fee:800,members:mem('周大方 吳小晴 鄭文山 許家樂 洪立人 郭美好 蔡明朗 葉青松 邱安然 何子謙',6)},
+{id:'c5',dom:'club',name:'春季企業參訪',who:'社團幹部',stage:0,due:D(40),block:'參訪公司尚未回覆日期',owner:'zhe',place:'待確認',start:'09:00',fee:1500,members:mem('周大方 吳小晴 鄭文山 許家樂 洪立人 郭美好',1)},
+{id:'c6',dom:'pj',name:'木日工作室 官網改版',who:'木日 曾設計師',stage:3,due:D(8),block:'等對方給產品照片',owner:'boss'},
+{id:'c7',dom:'pj',name:'AI 應用內訓 半日課',who:'遠岫科技 孫經理',stage:1,due:D(15),block:'報價已寄，等回覆',owner:'boss'},
+{id:'c8',dom:'me',name:'家庭小旅行',who:'家人',stage:0,due:D(20),block:'',owner:'boss'}],
+tasks:[
+{id:'t1',dom:'mi',cid:'c1',text:'確認新店要的米與油品規格',due:D(0),owner:'boss'},
+{id:'t2',dom:'club',cid:'c4',text:'定案例會講師與流程',due:D(-1),owner:'boss'},
+{id:'t3',dom:'pj',cid:'c6',text:'交出首頁第二版',due:D(1),owner:'boss'},
+{id:'t4',dom:'me',cid:'c8',text:'訂親子房',due:D(4),owner:'boss'},
+{id:'t5',dom:'mi',cid:'c2',text:'核對上月出貨單，找出差異的 2 箱',due:D(-2),owner:'yun'},
+{id:'t6',dom:'mi',cid:'c3',text:'安排冷藏車與到貨時間',due:D(2),owner:'yun'},
+{id:'t7',dom:'club',cid:'c4',text:'提醒未報名的會員',due:D(0),owner:'zhe'},
+{id:'t8',dom:'club',cid:'c5',text:'列出 3 家備選參訪公司',due:D(5),owner:'zhe'},
+{id:'t9',dom:'pj',cid:'c7',text:'準備課程大綱',due:D(6),owner:'boss'}],
+msgs:[
+{id:'m1',dom:'mi',cid:'c1',src:'LINE 官方',who:'青禾 林店長',text:'新店想訂白米 20 包、沙拉油 10 桶，可以先給報價嗎？',at:ts(1,3),st:'quote',owner:'boss'},
+{id:'m2',dom:'pj',cid:'c6',src:'Gmail',who:'木日 曾設計師',text:'首頁的主視覺可以改成直式照片嗎？會影響時程嗎？',at:ts(2,1),st:'reply',owner:'boss'},
+{id:'m3',dom:'club',cid:'c4',src:'LINE 群組',who:'吳小晴',text:'請問這次例會可以帶一位來賓嗎？',at:ts(0,5),st:'reply',owner:'zhe'},
+{id:'m4',dom:'pj',cid:'c7',src:'Gmail',who:'遠岫科技 孫經理',text:'收到報價，我們內部討論後回覆您。',at:ts(5,2),st:'wait',owner:'boss'},
+{id:'m5',dom:'mi',cid:'c2',src:'LINE 個人',who:'小山便當 陳老闆',text:'你們的對帳單跟我這邊差兩箱，我再查一下。',at:ts(4,0),st:'wait',owner:'yun'},
+{id:'m6',dom:'club',cid:'c5',src:'電話',who:'參訪公司 窗口',text:'口頭說月底前給日期。',at:ts(3,4),st:'wait',owner:'boss'},
+{id:'m7',dom:'mi',cid:'c3',src:'LINE 個人',who:'禾豐 許主任',text:'下週到貨時間可以改到早上 7 點前嗎？',at:ts(0,2),st:'reply',owner:'yun'},
+{id:'m8',dom:'me',cid:'c8',src:'LINE 個人',who:'家人',text:'週末那天你確定有空嗎？',at:ts(1,0),st:'reply',owner:'boss'},
+{id:'m9',dom:'mi',cid:'c3',src:'當面',who:'禾豐 許主任',text:'菜單確定沿用上個月。',at:ts(6,0),st:'done',owner:'yun'}],
+events:[
+{id:'e1',dom:'mi',title:'青禾新店 場勘',date:D(0),start:'10:00',end:'11:00',place:'青禾新店'},
+{id:'e2',dom:'pj',title:'木日 線上進度會',date:D(0),start:'14:00',end:'14:40',place:'線上'},
+{id:'e3',dom:'club',title:'幹部會議',date:D(1),start:'18:30',end:'20:00',place:'市區會館'},
+{id:'e4',dom:'me',title:'家人生日晚餐',date:D(1),start:'19:00',end:'21:00',place:''},
+{id:'e5',dom:'mi',title:'禾豐 首批到貨',date:D(3),start:'07:00',end:'08:00',place:'禾豐幼兒園'},
+{id:'e6',dom:'club',title:'下個月例會',date:D(12),start:'18:30',end:'21:00',place:'市區會館 2 樓'},
+{id:'e7',dom:'pj',title:'AI 應用內訓（暫定）',date:D(15),start:'13:30',end:'16:30',place:'遠岫科技'},
+{id:'e8',dom:'me',title:'家庭小旅行',date:D(20),start:'09:00',end:'18:00',place:''}],
+pays:[
+{id:'p1',dom:'mi',cid:'c2',dir:'in',who:'小山便當 陳老闆',label:'上月貨款（月結）',amt:48600,due:D(-6)},
+{id:'p2',dom:'pj',cid:'c6',dir:'in',who:'木日 曾設計師',label:'期中款',amt:24000,due:D(-3)},
+{id:'p3',dom:'pj',cid:'c6',dir:'in',who:'木日 曾設計師',label:'尾款',amt:18000,due:D(10)},
+{id:'p4',dom:'mi',cid:'c3',dir:'in',who:'禾豐 許主任',label:'本月貨款（月結）',amt:36200,due:D(28)},
+{id:'p5',dom:'mi',cid:'',dir:'out',who:'大埕米廠',label:'進貨款',amt:31500,due:D(1)},
+{id:'p6',dom:'club',cid:'c4',dir:'out',who:'市區會館',label:'場地訂金',amt:5000,due:D(4)},
+{id:'p7',dom:'me',cid:'c8',dir:'out',who:'旅宿',label:'訂房',amt:6800,due:D(4)},
+{id:'p8',dom:'mi',cid:'c3',dir:'in',who:'禾豐 許主任',label:'試菜樣品',amt:5200,due:D(0),paid:D(0)}],
+hist:{mi:[312,268,330,345,338,360,352,371,366,390,402,418,336,301,352,372,381,377,398,420,405,431,446,0].map(x=>x*1e3),pj:[20,35,0,42,18,55,30,24,60,36,45,28,32,30,48,40,66,38,52,45,70,42,58,0].map(x=>x*1e3),club:[8,8,24,8,8,8,30,8,8,8,8,16,8,8,30,8,8,10,32,8,8,10,8,0].map(x=>x*1e3),me:Array(24).fill(0)},base:today().slice(0,7),
+draft:{type:'quote',cid:'c1',mid:'m1',items:[{n:'白米 30kg',q:20,p:1150},{n:'沙拉油 18L',q:10,p:820}],tax:true,terms:'month',note:'含苗栗市區配送，報價 14 天內有效。',pid:'p1',fm:'m4',tone:'soft',ev:'c4',list:false}}};
+let S,ui={view:'today',more:false,cal:'month',cur:today(),sel:today(),beat:today(),card:'reply',col:'reply',dlg:null},undo=null,tt;
+const save=()=>{try{localStorage.setItem('wb1',JSON.stringify(S))}catch{}};
+const R=()=>ROLE[S.role],see=x=>R().doms.includes(x.dom)&&(S.dom=='all'||S.dom==x.dom),by=(k,i)=>S[k].find(x=>x.id==i);
+const dot=d=>`<span class="dot" style="--c:var(--${d})"></span>`,tag=(d,t='')=>`<span class="tag">${dot(d)}${DOM[d]}${t&&'・'+esc(t)}</span>`;
+const btn=(a,t,o={},c='')=>`<button class="pill ${c}" data-a="${a}" ${Object.entries(o).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${t}</button>`;
+const opt=(o,v)=>o.map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
+const none=t=>`<p class="empty">${t}</p>`;
+const mut=(f,t)=>{undo=JSON.stringify(S);f();save();render();say(t,1)};
+const toast=$('toast');const say=(t,u)=>{const o=toast;($('dlg').open?$('dlg'):document.body).append(o);o.firstElementChild.textContent=t;o.lastElementChild.hidden=!u;try{o.hidePopover()}catch{}try{o.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{o.hidePopover()}catch{}},6000)};
+const ago=t=>{const h=(Date.now()-t)/36e5;return h<1?'剛剛':h<24?Math.floor(h)+' 小時前':Math.floor(h/24)+' 天前'},wd=m=>Math.max(0,Math.floor((Date.now()-m.at)/864e5));
+
+const queue=()=>{const L=[],mine=x=>see(x)&&x.owner==S.role;
+for(const t of S.tasks)if(!t.done&&mine(t)){const n=diff(t.due);if(n<=1)L.push({k:'t'+t.id,a:'task',id:t.id,dom:t.dom,t:t.text,why:rel(t.due),hot:n<0,s:n<0?100-n*5:n?40:80,ck:'完成'})}
+for(const m of S.msgs)if(mine(m)){const n=wd(m);if(m.st=='reply')L.push({k:'m'+m.id,a:'msg',id:m.id,dom:m.dom,t:'回覆 '+m.who,why:n?`等你 ${n} 天`:'今天傳來',hot:n>1,s:50+n*15,ck:'我回了',b:['msg','看訊息']});if(m.st=='quote')L.push({k:'m'+m.id,a:'msg',id:m.id,dom:m.dom,t:'報價給 '+m.who,why:n?`等你 ${n} 天`:'今天詢價',hot:n>1,s:72+n*12,ck:'報價給了',b:['quote','開報價單']})}
+for(const p of S.pays)if(!p.paid&&see(p)&&(by('cases',p.cid)?.owner??'boss')==S.role){const n=diff(p.due);if(p.dir=='in'&&n<0)L.push({k:'p'+p.id,a:'pay',id:p.id,dom:p.dom,t:`向 ${p.who} 收 ${m$(p.amt)}`,why:`${p.label}，逾期 ${-n} 天`,hot:1,s:75-n*3,ck:'收到了',b:['dun','寫催款訊息']});if(p.dir=='out'&&n<=1&&R().pay)L.push({k:'p'+p.id,a:'pay',id:p.id,dom:p.dom,t:`付 ${p.who} ${m$(p.amt)}`,why:`${p.label}，${rel(p.due)}`,hot:n<0,s:n<0?110:85,ck:'付了'})}
+return L.filter(x=>!(S.snooze[x.k]>today())).sort((a,b)=>b.s-a.s)};
+const evs=d=>S.events.filter(e=>see(e)&&e.date==d).sort((a,b)=>a.start<b.start?-1:1);
+const clash=d=>{const L=S.events.filter(e=>R().doms.includes(e.dom)&&e.date==d),o=[];L.forEach((a,i)=>L.slice(i+1).forEach(b=>a.start<b.end&&b.start<a.end&&o.push([a,b])));return o};
+const evRow=e=>`<button class="ev" data-a="edit" data-k="events" data-id="${e.id}"><time>${esc(e.start)}</time><span><b style="font-weight:500">${esc(e.title)}</b><br>${tag(e.dom,e.place)}</span></button>`;
+const dues=c=>c.members?{n:c.members.length,ok:c.members.filter(m=>m.paid).length,left:c.members.filter(m=>!m.paid).length*c.fee}:null;
+// 社團款項是代收，只在選「社團會務」時計入
+const mon=x=>see(x)&&(S.dom=='club'||S.role=='zhe'||x.dom!='club');
+const sums=()=>{let due=0,late=0,out=0;for(const p of S.pays)if(!p.paid&&mon(p))p.dir=='in'?(due+=p.amt,diff(p.due)<0&&(late+=p.amt)):out+=p.amt;
+for(const c of S.cases)if(c.members&&mon(c))due+=dues(c).left;
+const h=Array(24).fill(0);for(const d in S.hist)if(mon({dom:d}))S.hist[d].forEach((v,i)=>h[i]+=v);
+const[y,m]=S.base.split('-');for(const p of S.pays)if(p.paid&&p.dir=='in'&&mon(p)){const[a,b]=p.paid.split('-'),i=23+(a-y)*12+(b-m);if(i>=0&&i<24)h[i]+=p.amt}
+return{due,late,out,h}};
+
+const head=()=>{const q=queue(),n=evs(today()).length,l=q.filter(x=>x.hot).length;return`今天${n?` ${n} 個行程`:'沒有行程'}，${l?`先處理 ${l} 件拖到的事。`:q.length?`有 ${q.length} 件事要做。`:'事情都做完了。'}`};
+const V={
+today(){const q=queue(),L=ui.more?q:q.slice(0,5),M=S.msgs.filter(see),me=M.filter(m=>m.owner==S.role&&(m.st=='reply'||m.st=='quote')).sort((a,b)=>a.at-b.at),w=M.filter(m=>m.st=='wait').sort((a,b)=>a.at-b.at),s=sums(),o=S.tasks.filter(t=>!t.done&&see(t)&&t.owner!=S.role).sort((a,b)=>a.due<b.due?-1:1),pin=S.pays.filter(p=>see(p)&&mon(p)&&!p.paid&&p.dir=='in').sort((a,b)=>a.due<b.due?-1:1);
+const K={reply:['等我回覆','mi',me.length,'則',`${me.filter(m=>m.st=='quote').length} 則要報價`,VIEW.inbox[1]],wait:['等對方回覆','me',w.length,'則',`${w.filter(m=>wd(m)>2).length} 則超過 2 天`,'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2'],due:['待收款項','pj',m$(s.due),'',`逾期 ${m$(s.late)}`,VIEW.money[1]],give:['交給別人','club',o.length,'件',`${o.filter(t=>diff(t.due)<0).length} 件逾期`,'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-5 3-7 7-7s7 2 7 7M17 8h5M20 5l3 3-3 3']},k=K[ui.card];
+const P={reply:()=>me.map(m=>`<button class="row" style="text-align:left" data-a="msg" data-id="${m.id}"><div><b>${esc(m.who)}</b><small>${esc(m.text)}</small><br>${tag(m.dom,m.src)}</div><small class="${wd(m)>1?'hot':''}">${ago(m.at)}</small></button>`),wait:()=>w.map(m=>`<div class="row"><div><b>${esc(m.who)}</b><small>${tag(m.dom)}　<span class="${wd(m)>2?'hot':''}">${ago(m.at)}</span></small></div>${btn('chase','寫追問',{id:m.id})}</div>`),due:()=>pin.map(p=>`<div class="row"><div><b>${m$(p.amt)}　${esc(p.who)}</b><small>${esc(p.label)}　<span class="${diff(p.due)<0?'hot':''}">${rel(p.due)}</span></small></div>${btn('dun',diff(p.due)<0?'催款':'對帳',{id:p.id})}</div>`),give:()=>o.map(t=>`<div class="row"><div><b>${esc(t.text)}</b><small>${esc(ROLE[t.owner].n)}　<span class="${diff(t.due)<0?'hot':''}">${rel(t.due)}</span></small></div>${btn('edit','修改',{k:'tasks',id:t.id})}</div>`)}[ui.card]();
+const a=ui.beat0||today(),D7=Array.from({length:7},(_,i)=>add(a,i)),on=d=>[...evs(d).map(e=>e.dom),...S.tasks.filter(t=>see(t)&&!t.done&&t.due==d).map(t=>t.dom)],sel=D7.includes(ui.beat)?ui.beat:a,T=S.tasks.filter(t=>see(t)&&!t.done&&t.due==sel),C=D7.flatMap(clash);let n=0;
+return`<div class="grid home">${Object.entries(K).map(([id,x])=>`<button class="glow" style="--w:var(--g-${x[1]})" data-a="card" data-id="${id}" aria-pressed="${ui.card==id}"><header><span><svg viewBox="0 0 24 24"><path d="${x[5]}"/></svg></span>${x[0]}</header><span class="num" ${id=='due'?'style="font-size:26px;line-height:1.57"':''}>${x[2]}<small>${x[3]}</small></span><span class="sm">${x[4]}</span><span class="go2"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></button>`).join('')}
+<div class="l"><section class="card lead"><div class="hd"><h2>${q.length?`今天先做這 ${L.length} 件`:'今天的事都處理完了'}</h2>${q.length>5?btn('more',ui.more?'只看前 5 件':`還有 ${q.length-5} 件`,{},'soft'):''}</div>
+<div>${L.map(x=>`<div class="row" style="--w:var(--${x.dom})"><button class="ck" data-a="done" data-t="${x.a}" data-id="${x.id}" aria-label="${x.ck}：${esc(x.t)}" title="${x.ck}"></button><div><b>${esc(x.t)}</b><small>${tag(x.dom)}　<span class="${x.hot?'hot':''}">${esc(x.why)}</span></small></div><span class="act">${x.b?btn(x.b[0],x.b[1],{id:x.id}):''}${btn('snooze','明天再說',{id:x.k},'q')}</span></div>`).join('')||none('可以休息一下，或看看接下來幾天。')}</div></section>
+<section class="card wash rhythm"><div class="hd"><h2>工作節奏</h2>${btn('beat7','‹',{i:-7},'soft" aria-label="前七天')}<b style="font-weight:600;font-size:15px">${a.slice(5).replace('-','/')} – ${D7[6].slice(5).replace('-','/')}</b>${btn('beat7','›',{i:7},'soft" aria-label="後七天')}</div><div style="display:flex;gap:6px 14px;flex-wrap:wrap">${R().doms.map(d=>tag(d)).join('')}</div>
+<div class="beat">${D7.map(d=>{const x=on(d);return`<button data-a="beat" data-id="${d}" aria-pressed="${d==sel}" aria-label="${md(d)}，${x.length} 項"><small>${x.length}</small>${x.slice(0,4).map(q=>`<i style="--c:var(--${q});--n:${n++}"></i>`).join('')}<hr><small>${WD[day(d).getDay()]}</small><strong>${d.slice(8)}</strong></button>`}).join('')}</div>
+<div style="margin-top:10px">${evs(sel).map(evRow).join('')}${T.map(t=>`<button class="ev" data-a="edit" data-k="tasks" data-id="${t.id}"><time>待辦</time><span><b style="font-weight:500">${esc(t.text)}</b><br>${tag(t.dom,ROLE[t.owner].n)}</span></button>`).join('')||(evs(sel).length?'':none('這天沒有安排'))}</div>${C.map(([a,b])=>`<p class="warn">${md(a.date)}撞期：${esc(a.start)} ${esc(a.title)} 和 ${esc(b.start)} ${esc(b.title)}</p>`).join('')}</section></div>
+<div class="r"><section class="card tint" style="--w:var(--g-${k[1]})"><div class="hd"><h2>${k[0]}</h2>${ui.card=='give'?'':btn('nav','看全部',{id:ui.card=='due'?'money':'inbox',col:ui.card=='wait'?'wait':'reply'},'soft')}</div>${P.slice(0,5).join('')||none('這裡是空的')}</section>
+<section class="card"><div class="hd"><h2>最近到期的案件</h2>${btn('nav','所有案件',{id:'cases'},'soft')}</div>${S.cases.filter(c=>see(c)&&!c.closed).sort((a,b)=>a.due<b.due?-1:1).slice(0,4).map(c=>`<button class="row" style="text-align:left;--w:var(--${c.dom})" data-a="case" data-id="${c.id}"><div><b>${esc(c.name)}</b><span class="steps" style="margin:6px 0;max-width:240px">${STG[c.dom].map((_,i)=>`<span class="${i<=c.stage?'on':''}"></span>`).join('')}</span><small>${STG[c.dom][c.stage]}　<span class="${diff(c.due)<0?'hot':''}">${rel(c.due)}</span></small></div></button>`).join('')||none('沒有進行中的案件')}</section></div></div>`},
+
+inbox(){const M=S.msgs.filter(see);return`<div class="seg" id="segm">${Object.entries(MST).map(([k,t])=>`<button data-a="col" data-id="${k}" aria-pressed="${ui.col==k}">${t.replace('待我回覆','待回覆').replace('等對方回覆','等對方')} ${M.filter(m=>m.st==k).length}</button>`).join('')}</div>
+<div class="board">${Object.entries(MST).map(([k,t])=>{const L=M.filter(m=>m.st==k).sort((a,b)=>a.at-b.at);return`<section class="col ${ui.col==k?'cur':''}" style="--w:var(--g-${{reply:'mi',quote:'pj',wait:'me',done:'club'}[k]})"><h3>${t}　${L.length}</h3>${L.map(m=>`<article class="msg"><button data-a="msg" data-id="${m.id}"><b style="font-weight:500">${esc(m.who)}</b><br>${tag(m.dom,m.src)}<p>${esc(m.text)}</p><span class="sm ${k!='done'&&wd(m)>1?'hot':''}">${ago(m.at)}</span></button><select data-c="mst" data-id="${m.id}" id="st-${m.id}" aria-label="${esc(m.who)} 的狀態">${opt(Object.entries(MST),k)}</select></article>`).join('')||none('這裡是空的')}</section>`}).join('')}</div>`},
+
+calendar(){const c=day(ui.cur),wk=ui.cal=='week',a=wk?new Date(c):new Date(c.getFullYear(),c.getMonth(),1);a.setDate(a.getDate()-a.getDay());const s=ymd(a);
+const all=d=>[...evs(d).map(e=>({dom:e.dom,t:e.start+' '+e.title})),...S.tasks.filter(t=>see(t)&&!t.done&&t.due==d).map(t=>({dom:t.dom,t:'待辦 '+t.text})),...S.pays.filter(p=>see(p)&&!p.paid&&p.due==d&&(p.dir=='in'||R().pay)).map(p=>({dom:p.dom,t:(p.dir=='in'?'收 ':'付 ')+m$(p.amt)}))];
+const last=new Date(c.getFullYear(),c.getMonth()+1,0),n=wk?7:Math.ceil((Math.round((last-a)/864e5)+1)/7)*7,sel=ui.sel,T=S.tasks.filter(t=>see(t)&&!t.done&&t.due==sel),P=S.pays.filter(p=>see(p)&&!p.paid&&p.due==sel&&(p.dir=='in'||R().pay));
+return`<div class="grid two"><section class="card"><div class="hd"><h2>${c.getFullYear()} 年 ${c.getMonth()+1} 月</h2><div class="seg">${[['month','月'],['week','週']].map(([k,t])=>`<button data-a="cal" data-id="${k}" aria-pressed="${ui.cal==k}">${t}</button>`).join('')}</div>${btn('move','‹',{id:-1},'soft" aria-label="上一頁')}${btn('now','今天',{},'soft')}${btn('move','›',{id:1},'soft" aria-label="下一頁')}</div>
+<div class="cal ${wk?'week':''}">${[...WD].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:n},(_,i)=>{const d=add(s,i),L=all(d),mx=wk?8:2;return`<button class="day ${!wk&&day(d).getMonth()!=c.getMonth()?'off':''} ${d==today()?'now':''}" data-a="sel" data-id="${d}" aria-pressed="${d==sel}" aria-label="${md(d)}，${L.length} 項"><strong>${day(d).getDate()}</strong>${L.slice(0,mx).map(x=>`<em>${dot(x.dom)}${esc(x.t)}</em>`).join('')}${L.length>mx?`<em>還有 ${L.length-mx} 項</em>`:''}</button>`}).join('')}</div></section>
+<section class="card" style="align-self:start"><div class="hd"><h2>${md(sel)}</h2>${btn('add','加行程',{kind:'events',date:sel},'soft')}</div>${clash(sel).map(([a,b])=>`<p class="warn">撞期：${esc(a.title)} 和 ${esc(b.title)}</p>`).join('')}${evs(sel).map(evRow).join('')}<div class="list">${T.map(t=>`<div class="row"><button class="ck" data-a="done" data-t="task" data-id="${t.id}" aria-label="完成：${esc(t.text)}"></button><div><b>${esc(t.text)}</b><small>${tag(t.dom,ROLE[t.owner].n)}</small></div></div>`).join('')}${P.map(p=>`<div class="row"><div><b>${p.dir=='in'?'應收':'應付'} ${m$(p.amt)}</b><small>${esc(p.who)}・${esc(p.label)}</small></div></div>`).join('')}</div>${!evs(sel).length&&!T.length&&!P.length?none('這天沒有安排'):''}</section></div>`},
+
+cases(){const C=S.cases.filter(c=>see(c)&&!c.closed).sort((a,b)=>a.due<b.due?-1:1),Z=S.cases.filter(c=>see(c)&&c.closed);return`<div class="hd"><p style="margin-right:auto">${C.length} 件進行中，${C.filter(c=>c.block).length} 件卡住</p>${btn('add','新增案件',{kind:'cases'})}</div><div class="grid three">${C.map(c=>`<button class="glow case" data-a="case" data-id="${c.id}" style="--w:var(--g-${c.dom});--c:var(--${c.dom})">${tag(c.dom,ROLE[c.owner].n)}<h3 style="margin-top:6px">${esc(c.name)}</h3><div class="steps">${STG[c.dom].map((_,i)=>`<span class="${i<=c.stage?'on':''}"></span>`).join('')}</div><p><b style="font-weight:500">${STG[c.dom][c.stage]}</b>　<span class="sm ${diff(c.due)<0?'hot':''}">${rel(c.due)}</span></p><p class="sm">${c.block?'卡在：'+esc(c.block):'沒有卡住'}</p></button>`).join('')||none('這個分類沒有案件')}</div>${Z.length?`<details><summary>已結案 ${Z.length} 件</summary><div class="list">${Z.map(c=>`<div class="row"><div><b>${esc(c.name)}</b></div><span>${btn('reopen','重新開啟',{id:c.id})}</span></div>`).join('')}</div></details>`:''}`},
+
+money(){const s=sums(),cur=s.h.slice(12),pre=s.h.slice(0,12),A=cur.reduce((a,b)=>a+b),B=pre.reduce((a,b)=>a+b),mx=Math.max(...s.h,1),[y,m]=S.base.split('-'),lab=i=>new Date(y,m-12+i,1),club=S.dom=='club'||S.role=='zhe';
+const P=S.pays.filter(p=>see(p)&&!p.paid).sort((a,b)=>a.due<b.due?-1:1),G=S.pays.filter(p=>see(p)&&p.paid),F=S.cases.filter(c=>see(c)&&c.members&&!c.closed);
+const row=p=>`<div class="row" style="--w:var(--${p.dom})"><button class="ck" data-a="done" data-t="pay" data-id="${p.id}" aria-label="${p.dir=='in'?'收到了':'付了'}：${esc(p.who)}"></button><div><b>${m$(p.amt)}　${esc(p.who)}</b><small>${tag(p.dom,p.label)}　<span class="${diff(p.due)<0?'hot':''}">${rel(p.due)}</span></small></div><span class="act">${p.dir=='in'?btn('dun',diff(p.due)<0?'催款':'對帳',{id:p.id}):''}${btn('edit','修改',{k:'pays',id:p.id})}</span></div>`;
+const k=[[club?'待收代收款':'待收',s.due],['其中逾期',s.late],['本月已收',s.h[23]]];if(R().pay)k.push(['待付',s.out]);
+return`<div class="grid four">${k.map(([t,n],i)=>`<div class="glow" style="--w:var(--g-${['me','pj','club','mi'][i]})"><span>${t}</span><span class="num ${i==1&&n?'hot':''}">${m$(n)}</span></div>`).join('')}</div>${S.dom=='all'&&S.role=='boss'?'<p class="sm" style="margin:10px 4px">社團的錢是代收代付，不算進上面的數字和營收。選「社團會務」可以單獨看。</p>':'<br>'}
+<section class="card"><div class="hd"><h2>${A?`近 12 個月${club?'代收':'收入'} ${wan(A)}${B?`，比前一年${A>=B?'多':'少'} ${Math.abs((A-B)/B*100).toFixed(0)}%`:''}`:'這個分類沒有收入紀錄'}</h2><span class="key"><i></i>近 12 個月</span><span class="key"><i class="p"></i>前一年同月</span></div>
+${A?`<p class="sm" id="tip" aria-live="polite">最高刻度 ${wan(mx)}。點或滑過長條看各月金額，本月還沒結束。</p><div class="bars">${cur.map((v,i)=>`<button data-tip="${lab(i).getFullYear()}/${lab(i).getMonth()+1}：${m$(v)}，前一年同月 ${m$(pre[i])}" aria-label="${lab(i).getMonth()+1} 月 ${m$(v)}，前一年 ${m$(pre[i])}"><i class="p" style="height:${pre[i]/mx*94}%"></i><i style="height:${v/mx*94}%"></i></button>`).join('')}</div><div class="ax">${cur.map((_,i)=>`<span>${lab(i).getMonth()+1}月</span>`).join('')}</div><details><summary>看數字表</summary><table><tr><th>月份</th><th>近 12 個月</th><th>前一年</th></tr>${cur.map((v,i)=>`<tr><td>${lab(i).getFullYear()}/${lab(i).getMonth()+1}</td><td>${m$(v)}</td><td>${m$(pre[i])}</td></tr>`).join('')}</table></details>`:''}</section>
+<div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))"><section class="card"><div class="hd"><h2>要收的錢</h2>${btn('add','記一筆',{kind:'pays'},'soft')}</div><div class="list">${P.filter(p=>p.dir=='in').map(row).join('')||none('沒有待收款項')}</div></section>
+${R().pay?`<section class="card"><h2 style="margin-bottom:12px">要付的錢</h2><div class="list">${P.filter(p=>p.dir=='out').map(row).join('')||none('沒有待付款項')}</div></section>`:''}
+${F.map(c=>{const d=dues(c);return`<section class="card"><div class="hd"><h3>${esc(c.name)} 繳費</h3><span>${d.ok}/${d.n} 人，還差 ${m$(d.left)}</span></div><div class="chips">${c.members.map((x,i)=>`<button class="pill ${x.paid?'ok':''}" data-a="due" data-id="${c.id}" data-i="${i}" aria-pressed="${x.paid}">${esc(x.n)} ${x.paid?'已繳':'未繳'}</button>`).join('')}</div><div class="ft">${btn('notice','產生繳費提醒',{id:c.id})}</div></section>`}).join('')}</div>${G.length?`<details><summary>已結清 ${G.length} 筆</summary><div class="list">${G.map(p=>`<div class="row"><div><b>${m$(p.amt)}　${esc(p.who)}</b><small>${esc(p.label)}・${md(p.paid)}</small></div><span>${btn('unpay','改回未結',{id:p.id})}</span></div>`).join('')}</div></details>`:''}`},
+
+docs(){const d=S.draft,T=[['quote','報價單'],['dun','催款／對帳'],['notice','活動通知'],['chase','追問回覆']];let f='';
+const C=S.cases.filter(c=>R().doms.includes(c.dom)&&!c.closed),sel=(id,t,L,v)=>{if(L.length&&!L.some(x=>x[0]==v)){v=L[0][0];d[id.slice(2)]=v}return`<label>${t}<select id="${id}" data-c="draft" data-k="${id.slice(2)}">${opt(L,v)}</select></label>`};
+if(d.type=='quote')f=`<div class="stackf">${sel('d-cid','給哪個案件',C.filter(c=>c.dom=='mi'||c.dom=='pj').map(c=>[c.id,c.name]),d.cid)}<div><p class="sm">品項、數量、單價</p>${d.items.map((x,i)=>`<div class="it"><input id="n${i}" data-i="${i}" data-f="n" value="${esc(x.n)}" aria-label="品項" placeholder="品項"><input id="q${i}" data-i="${i}" data-f="q" type="number" min="0" inputmode="decimal" value="${esc(x.q)}" aria-label="數量"><input id="p${i}" data-i="${i}" data-f="p" type="number" min="0" inputmode="decimal" value="${esc(x.p)}" aria-label="單價"><button class="soft" style="border-radius:14px" data-a="delit" data-i="${i}" aria-label="刪除品項">×</button></div>`).join('')}${btn('addit','加一項',{},'soft')}</div>${sel('d-terms','付款方式',[['month','出貨後月結 30 天'],['split','訂金 30%、期中 40%、尾款 30%']],d.terms)}<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="d-tax" data-c="draft" data-k="tax" ${d.tax?'checked':''} style="width:24px;min-height:24px">外加 5% 營業稅</label><label>備註<textarea id="d-note" rows="2">${esc(d.note)}</textarea></label></div>`;
+else if(d.type=='dun')f=`<div class="stackf">${sel('d-pid','哪一筆款項',S.pays.filter(p=>p.dir=='in'&&!p.paid&&R().doms.includes(p.dom)).map(p=>[p.id,`${p.who} ${p.label} ${m$(p.amt)}`]),d.pid)}${tone()}</div>`;
+else if(d.type=='chase')f=`<div class="stackf">${sel('d-fm','追問哪一則',S.msgs.filter(m=>m.st=='wait'&&R().doms.includes(m.dom)).map(m=>[m.id,`${m.who}（${ago(m.at)}）`]),d.fm)}${tone()}</div>`;
+else f=`<div class="stackf">${sel('d-ev','哪一場活動',C.filter(c=>c.members).map(c=>[c.id,c.name]),d.ev)}<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="d-list" data-c="draft" data-k="list" ${d.list?'checked':''} style="width:24px;min-height:24px">改成繳費提醒，附上未繳名單</label></div>`;
+const Q=S.quotes.filter(see);
+return`<div class="seg" style="margin-bottom:16px">${T.map(([k,t])=>`<button data-a="dt" data-id="${k}" aria-pressed="${d.type==k}">${t}</button>`).join('')}</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))"><section class="card">${f}</section><section id="pv">${pv()}</section></div>
+${Q.length?`<section class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">送出的報價</h2><div class="list">${Q.map(q=>`<div class="row"><div><b>${esc(q.name)}　${m$(q.tot)}</b><small>${md(q.at)}・${q.won?'已成交，收款已建立':'等客戶回覆'}</small></div>${q.won?'':`<span>${btn('won','客戶同意，建立收款',{id:q.id},'sun')}</span>`}</div>`).join('')}</div></section>`:''}`}};
+const tone=()=>`<label>語氣<select id="d-tone" data-c="draft" data-k="tone">${opt([['soft','客氣'],['firm','直接']],S.draft.tone)}</select></label>`;
+const qt=()=>{const d=S.draft,sub=Math.round(d.items.reduce((a,x)=>a+x.q*x.p,0)),tax=d.tax?Math.round(sub*.05):0;return{sub,tax,tot:sub+tax}};
+const TERM={month:'出貨後月結 30 天',split:'訂金 30%、期中 40%、尾款 30%'};
+const txt=()=>{raw=1;try{return txt0()}finally{raw=0}},txt0=()=>{const d=S.draft,so=d.tone=='soft';
+if(d.type=='quote'){const c=by('cases',d.cid),q=qt();return c?`【報價單】${c.name}\n客戶：${c.who}\n日期：${today()}\n\n${d.items.map(x=>`${x.n}　${x.q} × ${m$(x.p)} = ${m$(x.q*x.p)}`).join('\n')}\n\n小計 ${m$(q.sub)}${d.tax?`\n營業稅 ${m$(q.tax)}`:''}\n總計 ${m$(q.tot)}\n付款方式：${TERM[d.terms]}\n${d.note}`:''}
+if(d.type=='dun'){const p=by('pays',d.pid);if(!p||p.paid||!R().doms.includes(p.dom))return'';const l=diff(p.due)<0;return so?`${p.who} 您好：\n\n跟您核對一筆款項，${p.label} ${m$(p.amt)}，${l?'原訂':'預計'} ${md(p.due)}付款。\n${l?'想請您幫忙看一下目前的安排，若已匯出，麻煩給我日期或帳號末五碼，我馬上核對。':'金額若有不符，請跟我說，我再重新整理。'}\n\n謝謝您！`:`${p.who} 您好：\n\n${p.label} ${m$(p.amt)}，付款日是 ${md(p.due)}${l?`，已超過 ${-diff(p.due)} 天`:''}。\n請回覆${l?'預計匯款日期':'金額是否正確'}，謝謝。`}
+if(d.type=='chase'){const m=by('msgs',d.fm);if(!m||m.st!='wait'||!R().doms.includes(m.dom))return'';const c=by('cases',m.cid);return so?`${m.who} 您好：\n\n想跟您確認「${c?.name||'上次談的事'}」的進度。您方便的話，再跟我說目前的想法；如果還需要我補資料，也請告訴我。\n\n謝謝您！`:`${m.who} 您好：\n\n「${c?.name||'上次談的事'}」還在等您的回覆，才能排後面的時間。\n請在 ${md(D(2))}前給我消息，謝謝。`}
+const c=by('cases',d.ev);if(!c||!R().doms.includes(c.dom))return'';return d.list?`【${c.name}】繳費提醒\n\n每人 ${m$(c.fee)}，還沒繳費的夥伴：\n${c.members.filter(m=>!m.paid).map(m=>m.n).join('、')||'大家都繳好了'}\n\n請在 ${md(add(c.due,-3))}前完成，繳完在群組回覆一聲。謝謝大家！`:`【${c.name}】活動通知\n\n時間：${md(c.due)} ${c.start||''}\n地點：${c.place||'待確認'}\n費用：每人 ${m$(c.fee)}\n報名截止：${md(add(c.due,-5))}\n\n要參加請回覆「姓名＋1」，有飲食限制也一起告訴我們。`};
+const pv=()=>{const t=txt();raw=1;try{return pv0(t)}finally{raw=0}},pv0=t=>{const d=S.draft;if(!t)return`<div class="card">${none('目前沒有可以用的資料，請換一個選項或切換身分。')}</div>`;
+if(d.type=='quote'){const c=by('cases',d.cid),q=qt();return`<div class="paper"><h2>報價單</h2><p>${esc(c.who)}</p><p class="sm">${esc(c.name)}・${today()}</p><table style="margin-top:14px"><tr><th>品項</th><th>數量</th><th>單價</th><th>金額</th></tr>${d.items.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.q}</td><td>${m$(x.p)}</td><td>${m$(x.q*x.p)}</td></tr>`).join('')}</table><p class="tot num">${m$(q.tot)}</p><p class="sm">${d.tax?`小計 ${m$(q.sub)}，含營業稅 ${m$(q.tax)}。`:''}${TERM[d.terms]}。${esc(d.note)}</p></div><div class="ft">${btn('sendq','標成已報價',{},'sun')}${btn('copy','複製文字版')}</div>`}
+return`<label>可以直接改，改好再複製到 LINE 或 Gmail<textarea id="out" rows="11">${esc(t)}</textarea></label><div class="ft">${btn('copy','複製訊息',{},'go')}</div>`};
+
+const DL={
+msg(m){const c=by('cases',m.cid);return`${tag(m.dom,m.src)}<h2 style="margin:6px 0 14px">${esc(m.who)}</h2><p class="row" style="display:block">${esc(m.text)}</p><p class="sm" style="margin:8px 0 14px">${ago(m.at)}${c?'・'+esc(c.name):''}</p><div class="f"><label>狀態<select id="x-st" data-c="mst" data-id="${m.id}">${opt(Object.entries(MST),m.st)}</select></label><label>誰處理<select id="x-ow" data-c="own" data-k="msgs" data-id="${m.id}">${own(m.owner,m.dom)}</select></label></div><div class="ft">${btn('totask','轉成待辦',{id:m.id})}${m.dom=='mi'||m.dom=='pj'?btn('quote','開報價單',{id:m.id},'sun'):''}${m.st=='wait'?btn('chase','寫追問',{id:m.id}):''}${btn('edit','修改',{k:'msgs',id:m.id})}${btn('close','關閉')}</div>`},
+case(c){const T=S.tasks.filter(t=>t.cid==c.id),M=S.msgs.filter(m=>m.cid==c.id),P=S.pays.filter(p=>p.cid==c.id&&(p.dir=='in'||R().pay)),G=STG[c.dom],end=c.stage==G.length-1;return`${tag(c.dom)}<h2 style="margin:6px 0">${esc(c.name)}</h2><p class="sm">${esc(c.who)}・${rel(c.due)}</p><div class="steps" style="--w:var(--${c.dom})">${G.map((_,i)=>`<span class="${i<=c.stage?'on':''}"></span>`).join('')}</div><div class="f"><label>目前階段<select id="x-sg" data-c="stage" data-id="${c.id}">${opt(G.map((g,i)=>[i,g]),c.stage)}</select></label><label>誰負責<select id="x-ow" data-c="own" data-k="cases" data-id="${c.id}">${own(c.owner,c.dom)}</select></label></div>${c.block?`<p class="warn" style="margin-top:14px">卡在：${esc(c.block)}　<button data-a="unblock" data-id="${c.id}" style="text-decoration:underline">解決了</button></p>`:''}
+<div class="list" style="margin-top:16px">${T.map(t=>`<div class="row"><button class="ck" data-a="${t.done?'undone':'done'}" data-t="task" data-id="${t.id}" aria-label="${t.done?'改回未完成':'完成'}：${esc(t.text)}"></button><div><b style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</b><small>${t.done?'已完成':rel(t.due)}・${ROLE[t.owner].n}</small></div></div>`).join('')}${M.map(m=>`<div class="row"><div><b>${esc(m.text)}</b><small>${esc(m.who)}・${MST[m.st]}</small></div></div>`).join('')}${P.map(p=>`<div class="row"><div><b>${p.dir=='in'?'收':'付'} ${m$(p.amt)}</b><small>${esc(p.label)}・${p.paid?'已結清':rel(p.due)}</small></div></div>`).join('')}</div>
+<div class="ft">${end?btn('closec','結案',{id:c.id},'sun'):btn('next','推進到「'+G[c.stage+1]+'」',{id:c.id},'sun')}${btn('add','加待辦',{kind:'tasks',cid:c.id})}${btn('edit','修改',{k:'cases',id:c.id})}${btn('close','關閉')}</div>`},
+who(){return`<h2 style="margin-bottom:6px">用誰的身分看</h2><p class="sm" style="margin-bottom:14px">這裡只模擬每個人看到的範圍。真正的登入和權限會在串接階段做。</p><div class="list">${Object.entries(ROLE).map(([k,r])=>`<button class="row" style="text-align:left" data-a="role" data-id="${k}"><div><b>${r.n}${k==S.role?'（目前）':''}</b><small>${r.d}</small></div></button>`).join('')}</div><div class="ft">${btn('close','關閉')}</div>`},
+search(){return`<h2 style="margin-bottom:12px">搜尋</h2><input id="sq" type="search" placeholder="客戶、案件、訊息、款項" aria-label="搜尋"><div class="list" id="sr" style="margin-top:12px"></div><div class="ft">${btn('close','關閉')}</div>`}};
+const own=(v,d)=>opt(Object.entries(ROLE).filter(([,r])=>r.doms.includes(d)).map(([k,r])=>[k,r.n]),v);
+const KIND={tasks:'待辦',msgs:'訊息',events:'行程',pays:'款項',cases:'案件'};
+const form=(k,x,id)=>{const has=(...a)=>a.includes(k),C=S.cases.filter(c=>R().doms.includes(c.dom)&&!c.closed),I=(n,t,v,ty='text',w='')=>`<label class="${w}">${t}<input id="f-${n}" name="${n}" type="${ty}" value="${esc(v)}"></label>`,main={tasks:['text','要做什麼'],msgs:['text','對方說了什麼'],events:['title','行程名稱'],pays:['label','款項名稱'],cases:['name','案件名稱']}[k];
+return`<h2 style="margin-bottom:12px">${id?'修改'+KIND[k]:'記一筆'}</h2>${id?'':`<div class="seg" style="margin-bottom:14px">${Object.entries(KIND).map(([q,t])=>`<button type="button" data-a="kind" data-id="${q}" aria-pressed="${q==k}">${t}</button>`).join('')}</div>`}<form id="fm" class="f"><label class="w">${main[1]}<input id="f-${main[0]}" name="${main[0]}" required value="${esc(x[main[0]])}" placeholder="${id?'':'例如：明天下午3點 跟林店長談菜單'}"></label>
+<label>分類<select id="f-dom" name="dom">${opt(R().doms.map(d=>[d,DOM[d]]),x.dom)}</select></label>
+${has('msgs','pays','cases')?I('who','對象',x.who):''}${has('msgs')?`<label>來源<select id="f-src" name="src">${opt(SRC.map(s=>[s,s]),x.src)}</select></label><label>狀態<select id="f-st" name="st">${opt(Object.entries(MST),x.st)}</select></label>`:''}
+${has('tasks','pays','cases')?I('due',k=='cases'?'期限':'到期日',x.due||today(),'date'):''}${has('events')?I('date','日期',x.date||today(),'date')+I('start','開始',x.start||'10:00','time')+I('end','結束',x.end||'11:00','time')+I('place','地點',x.place):''}
+${has('pays')?I('amt','金額',x.amt||'','number')+`<label>方向<select id="f-dir" name="dir">${opt(R().pay?[['in','要收'],['out','要付']]:[['in','要收']],x.dir)}</select></label>`:''}${has('cases')?I('block','卡在哪裡（可留空）',x.block):''}
+${has('tasks','msgs','pays')?`<label>屬於案件<select id="f-cid" name="cid">${opt([['','不指定'],...C.map(c=>[c.id,c.name])],x.cid)}</select></label>`:''}${has('tasks','msgs','cases')?`<label>誰負責<select id="f-owner" name="owner">${opt(Object.entries(ROLE).map(([q,r])=>[q,r.n]),x.owner||S.role)}</select></label>`:''}
+<p class="w hot" id="ferr" role="alert"></p><div class="ft w" style="margin:0"><button class="pill sun">存起來</button>${id?btn('del','刪除',{k,id}).replace('<button','<button type="button"'):''}${btn('close','取消').replace('<button','<button type="button"')}</div></form>`};
+// 一句話裡的日期、時間、金額
+const parse=t=>{const o={};let m;if(/今天/.test(t))o.date=D(0);if(/明天|明早|明晚/.test(t))o.date=D(1);if(/後天/.test(t))o.date=D(2);
+if(m=t.match(/(下下|下|這|本)?(?:週|周|星期|禮拜)([一二三四五六日天])/)){const w=new Date().getDay()||7,x='一二三四五六日'.indexOf(m[2]=='天'?'日':m[2])+1;let n=x-w;if(m[1]=='下')n+=7;else if(m[1]=='下下')n+=14;else if(!m[1]&&n<0)n+=7;o.date=D(n)}
+if(m=t.match(/(?<!\d)(\d{1,2})[\/月](\d{1,2})(?!\d)/)){const d=new Date();let y=d.getFullYear();if(+m[1]<=12&&+m[1]&&+m[2]<=31&&+m[2]){let s=`${y}-${p2(m[1])}-${p2(m[2])}`;if(diff(s)<-60)s=`${y+1}`+s.slice(4);o.date=s}}
+if(m=t.match(/(早上|上午|中午|下午|晚上|明晚)?\s*(\d{1,2})(?:[點:：](\d{2}|半)?)/)){let h=+m[2];if(/下午|晚/.test(m[1]||'')&&h<12)h+=12;if(h<24){const n=m[3]=='半'?30:+(m[3]||0);o.start=p2(h)+':'+p2(n);o.end=p2(Math.min(h+1,23))+':'+(h==23?'59':p2(n))}}
+if(m=t.match(/([\d,.]+)\s*(萬|元|塊)/))o.amt=Math.round(parseFloat(m[1].replace(/,/g,''))*(m[2]=='萬'?1e4:1));return o};
+
+const render=en=>slide(()=>draw(en)),draw=en=>{if(!R().doms.includes(S.dom)&&S.dom!='all')S.dom='all';const f=document.activeElement,key=f?.id?'#'+f.id:f?.dataset?.a?`[data-a="${f.dataset.a}"]`+(f.dataset.id?`[data-id="${f.dataset.id}"]`:'')+(f.dataset.i?`[data-i="${f.dataset.i}"]`:''):'';
+const need=S.msgs.filter(m=>R().doms.includes(m.dom)&&m.owner==S.role&&(m.st=='reply'||m.st=='quote')).length;
+$('nav').innerHTML='<div class="brand">我的<br>工作台</div>'+Object.entries(VIEW).map(([k,[t,p]])=>`<button data-a="nav" data-id="${k}" ${ui.view==k?'aria-current="page"':''}><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${t}${k=='inbox'&&need?`<i>${need}</i>`:''}</button>`).join('');
+$('ttl').textContent=ui.view=='today'?head():VIEW[ui.view][0];$('hideb').setAttribute('aria-label',S.hide?'顯示金額':'隱藏金額');$('hideb').setAttribute('aria-pressed',!!S.hide);$('hideb').style.opacity=S.hide?.5:1;$('whob').textContent=R().n;$('whob').setAttribute('aria-label','目前身分：'+R().n+'，按一下切換');
+$('doms').innerHTML=(R().doms.length>1?[['all','全部'],...R().doms.map(d=>[d,DOM[d]])]:[['all',DOM[R().doms[0]]]]).map(([k,t])=>`<button class="pill" data-a="dom" data-id="${k}" aria-pressed="${S.dom==k}">${k!='all'?dot(k):''}${t}</button>`).join('');
+$('main').className=en?'enter':'';$('main').innerHTML=V[ui.view]();
+const d=ui.dlg;if(d&&DL[d.t]&&d.t!='search'){const x=d.t=='msg'?by('msgs',d.id):d.t=='case'?by('cases',d.id):1;if(x)$('dlg').innerHTML=DL[d.t](x);else close()}
+if(key&&!document.contains(f))document.querySelector(key)?.focus({preventScroll:true})};
+const slide=f=>{const g=()=>[...document.querySelectorAll('nav,.seg')].map(x=>{const e=x.querySelector('[aria-current],[aria-pressed=true]');return e&&{k:x.firstElementChild?.dataset.a+x.childElementCount+x.id,e,r:e.getBoundingClientRect()}}).filter(Boolean),a=g();f();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(const n of g()){const o=a.find(x=>x.k==n.k);if(!o)continue;const x=o.r.left-n.r.left,y=o.r.top-n.r.top;if(Math.abs(x)>2||Math.abs(y)>2)n.e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:390,easing:'cubic-bezier(.22,1.38,.35,1)',pseudoElement:'::before'})}};
+const open=(h,d)=>{ui.dlg=d;$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()},close=()=>{ui.dlg=null;if($('dlg').open)$('dlg').close()};
+const nav=v=>{close();ui.view=v;if(location.hash!='#'+v)history.replaceState(null,'','#'+v);render(1);scrollTo(0,0)};
+const draft=(o)=>{Object.assign(S.draft,o);save();nav('docs')};
+const A={
+nav(d){if(d.col)ui.col=d.col;nav(d.id)},dom(d){S.dom=d.id;save();render(1)},more(){ui.more=!ui.more;render()},col(d){ui.col=d.id;render()},
+hide(){S.hide=!S.hide;save();render();say(S.hide?'金額先遮起來了':'金額顯示中')},card(d){ui.card=d.id;render()},
+beat(d){ui.beat=d.id;render()},beat7(d){ui.beat0=ui.beat=add(ui.beat0||today(),+d.i);render()},
+who(){open(DL.who(),{t:'who'})},role(d){S.role=d.id;S.dom='all';save();close();render(1);say('現在是'+ROLE[d.id].n+'看到的畫面')},
+search(){open(DL.search(),{t:'search'});$('sq').focus()},close,
+undo(){if(undo){S=JSON.parse(undo);undo=null;save();render();say('已復原')}},
+reset(){mut(()=>{S=seed()},'已換回原本的測試資料')},
+add(d){const k=d.kind||'tasks',c=by('cases',d.cid);open(form(k,{dom:c?.dom||(S.dom=='all'?R().doms[0]:S.dom),cid:d.cid||'',date:d.date,due:d.date,src:'電話',st:'reply',dir:'in',owner:S.role}),{t:'form',k});$('dlg').querySelector('form input').focus()},
+kind(d){const v=Object.fromEntries(new FormData($('fm'))),t=v.text||v.title||v.label||v.name||'';open(form(d.id,{...v,text:t,title:t,label:t,name:t,due:v.due||v.date,date:v.date||v.due,src:'電話',st:'reply'}),{t:'form',k:d.id});auto(t)},
+edit(d){open(form(d.k,by(d.k,d.id),d.id),{t:'form',k:d.k,id:d.id})},
+del(d){close();mut(()=>{S[d.k]=S[d.k].filter(x=>x.id!=d.id)},'已刪除')},
+done(d,el){const r=el.closest('.row');r?.classList.add('out');const go=()=>{if(d.t=='task')mut(()=>by('tasks',d.id).done=true,'完成一件');else if(d.t=='msg')mut(()=>by('msgs',d.id).st='wait','改成等對方回覆');else{const p=by('pays',d.id);mut(()=>p.paid=today(),p.dir=='in'?`收到 ${m$(p.amt)}`:`付了 ${m$(p.amt)}`)}};el.disabled=true;setTimeout(go,matchMedia('(prefers-reduced-motion:reduce)').matches?0:420)},
+undone(d){mut(()=>by('tasks',d.id).done=false,'改回未完成')},snooze(d){mut(()=>S.snooze[d.id]=D(1),'明天會再出現')},
+msg(d){open(DL.msg(by('msgs',d.id)),{t:'msg',id:d.id})},case(d){open(DL.case(by('cases',d.id)),{t:'case',id:d.id})},
+totask(d){const m=by('msgs',d.id);close();mut(()=>S.tasks.push({id:uid(),dom:m.dom,cid:m.cid,text:'處理 '+m.who+'：'+m.text.slice(0,24),due:today(),owner:m.owner}),'已加到今天的待辦')},
+quote(d){const m=by('msgs',d.id),c=by('cases',m.cid),same=S.draft.mid==m.id;draft({type:'quote',mid:m.id,cid:c&&(c.dom=='mi'||c.dom=='pj')?c.id:S.draft.cid,...(same?{}:{items:[{n:'',q:1,p:0}],terms:m.dom=='pj'?'split':'month',note:'報價 14 天內有效。'})})},
+dun(d){draft({type:'dun',pid:d.id})},chase(d){draft({type:'chase',fm:d.id})},notice(d){draft({type:'notice',ev:d.id,list:true})},dt(d){draft({type:d.id})},
+addit(){S.draft.items.push({n:'',q:1,p:0});save();render();$('n'+(S.draft.items.length-1)).focus()},delit(d){mut(()=>S.draft.items.splice(d.i,1),'刪除一項')},
+sendq(){const d=S.draft,c=by('cases',d.cid),q=qt();if(!q.tot||d.items.some(x=>!x.n))return say('先填好品項和單價');mut(()=>{S.quotes.unshift({id:uid(),cid:c.id,dom:c.dom,name:c.name,who:c.who,tot:q.tot,terms:d.terms,at:today()});if(c.stage<1)c.stage=1;c.block='報價已送，等客戶回覆';const m=by('msgs',d.mid);if(m&&m.cid==c.id)m.st='wait'},'案件改成「報價」，訊息改成「等對方」')},
+won(d){mut(()=>{const q=by('quotes',d.id),c=by('cases',q.cid),P=(label,amt,n)=>S.pays.push({id:uid(),dom:q.dom,cid:q.cid,dir:'in',who:q.who,label,amt,due:D(n)});q.won=true;if(c){c.block='';if(c.stage<2)c.stage=2}if(q.terms=='split'){const a=Math.round(q.tot*.3),b=Math.round(q.tot*.4);P('訂金',a,7);P('期中款',b,30);P('尾款',q.tot-a-b,60)}else P('貨款（月結）',q.tot,30)},'收款已排進款項和行事曆')},
+async copy(){const t=$('out')?.value??txt();try{await navigator.clipboard.writeText(t);say('複製好了，可以貼到 LINE')}catch{const o=$('out');if(o){o.select();say('瀏覽器擋住複製，文字已選取，請手動複製')}else say('瀏覽器擋住複製')}},
+due(d){const c=by('cases',d.id),x=c.members[d.i];mut(()=>x.paid=!x.paid,x.n+(x.paid?'改成未繳':'已繳費'))},unpay(d){mut(()=>delete by('pays',d.id).paid,'改回未結')},
+next(d){const c=by('cases',d.id);mut(()=>c.stage++,'進到「'+STG[c.dom][c.stage+1]+'」')},unblock(d){mut(()=>by('cases',d.id).block='','不卡了')},closec(d){close();mut(()=>by('cases',d.id).closed=true,'結案了')},reopen(d){mut(()=>by('cases',d.id).closed=false,'重新開啟')},
+cal(d){ui.cal=d.id;ui.cur=ui.sel;render()},now(){ui.cur=ui.sel=today();render()},sel(d){ui.sel=d.id;render()},
+move(d){if(ui.cal=='week')ui.cur=ui.sel=add(ui.cur,d.id*7);else{const c=day(ui.cur);ui.cur=ui.sel=ymd(new Date(c.getFullYear(),c.getMonth()+ +d.id,1))}render()}};
+const C={mst(e){mut(()=>by('msgs',e.dataset.id).st=e.value,'改成「'+MST[e.value]+'」')},own(e){mut(()=>by(e.dataset.k,e.dataset.id).owner=e.value,'交給'+ROLE[e.value].n)},stage(e){mut(()=>by('cases',e.dataset.id).stage=+e.value,'階段已更新')},draft(e){const k=e.dataset.k;S.draft[k]=e.type=='checkbox'?e.checked:e.value;if(k=='cid')S.draft.mid=S.msgs.find(m=>m.cid==e.value&&m.st=='quote')?.id||'';save();$('pv').innerHTML=pv()}};
+const auto=t=>{const o=parse(t),set=(i,v)=>{const e=$('f-'+i);if(e&&v&&!e.dataset.hand)e.value=v};set('date',o.date);set('due',o.date);set('start',o.start);set('end',o.end);set('amt',o.amt)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,b);else if(e.target==$('dlg')&&ui.dlg?.t!='form')close()});
+document.addEventListener('change',e=>{const c=e.target.dataset?.c;if(c)C[c](e.target)});
+document.addEventListener('input',e=>{const t=e.target,d=S.draft;
+if(t.dataset.f){d.items[t.dataset.i][t.dataset.f]=t.dataset.f=='n'?t.value:Math.max(0,+t.value||0);save();$('pv').innerHTML=pv()}
+else if(t.id=='d-note'){d.note=t.value;save();$('pv').innerHTML=pv()}
+else if(t.id=='sq'){const q=t.value.trim().toLowerCase(),L=[];if(q){const hit=(...a)=>a.join(' ').toLowerCase().includes(q),ok=x=>R().doms.includes(x.dom);
+S.cases.filter(x=>ok(x)&&hit(x.name,x.who)).forEach(x=>L.push(['case',x.id,x.name,'案件',x.dom]));S.msgs.filter(x=>ok(x)&&hit(x.who,x.text)).forEach(x=>L.push(['msg',x.id,x.who+'：'+x.text,'訊息',x.dom]));
+for(const[k,f,n]of[['tasks','text','待辦'],['events','title','行程'],['pays','label','款項']])S[k].filter(x=>ok(x)&&(k!='pays'||x.dir=='in'||R().pay)&&hit(x[f],x.who||'')).forEach(x=>L.push(['edit',x.id,(x.who?x.who+' ':'')+x[f],n,x.dom,k]))}
+$('sr').innerHTML=L.slice(0,12).map(x=>`<button class="row" style="text-align:left" data-a="${x[0]}" data-id="${x[1]}" data-k="${x[5]||''}"><div><b>${esc(x[2])}</b><small>${tag(x[4],x[3])}</small></div></button>`).join('')||(q?none('找不到，換個關鍵字試試'):'')}
+else if(t.form?.id=='fm'){if(['date','time','number'].includes(t.type))t.dataset.hand=1;else if(!ui.dlg.id&&t.required)auto(t.value)}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),{k,id}=ui.dlg,bad=t=>{$('ferr').textContent=t};
+if(('due'in v&&!v.due)||('date'in v&&!v.date))return bad('請選日期');if(k=='events'&&!(v.start&&v.end>v.start))return bad('結束時間要比開始時間晚');if(k=='pays'){v.amt=+v.amt;if(!(v.amt>0))return bad('請填金額')}if(v.owner&&!ROLE[v.owner].doms.includes(v.dom))return bad(ROLE[v.owner].n+'看不到「'+DOM[v.dom]+'」，請換負責人或分類');
+close();mut(()=>{if(id){const x=by(k,id);if(k=='cases'&&x.dom!=v.dom)x.stage=0;Object.assign(x,v)}else S[k].push({id:uid(),...v,...(k=='cases'?{stage:0}:{}),...(k=='msgs'?{at:Date.now()}:{})})},id?'改好了':'記下來了')});
+for(const n of['pointerover','focusin'])document.addEventListener(n,e=>{const b=e.target.closest?.('[data-tip]');if(b)$('tip').textContent=b.dataset.tip});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ui.dlg&&S&&ui.view!='docs')render()});
+$('dlg').addEventListener('close',()=>{ui.dlg=null;if($('dlg').contains(toast)){document.body.append(toast)}});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='k'){e.preventDefault();A.search()}});
+const hv=()=>VIEW[location.hash.slice(1)]?location.hash.slice(1):null;addEventListener('hashchange',()=>hv()&&hv()!=ui.view&&nav(hv()));
+const start=d=>{d=d||{};if(d.S)S=d.S;else{try{S=JSON.parse(localStorage.getItem('wb1'))}catch{}if(S?.v!=1)S=seed()}if(d.ui)ui={...ui,...d.ui};ui.view=hv()||ui.view;const k=ui.dlg;ui.dlg=null;render(1);if(k?.t=='form'&&(!k.id||by(k.k,k.id))){open(form(k.k,{...(k.id?by(k.k,k.id):{}),...d.f},k.id),k)}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,ui,f:$('fm')?Object.fromEntries(new FormData($('fm'))):null}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
