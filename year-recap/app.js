@@ -183,10 +183,10 @@ async function makeVideo() {
   try {
     if (!window.VideoEncoder) throw new Error('NOENC');
     wake = await navigator.wakeLock?.request('screen').catch(() => null);
-    const M = await import('./vendor/encode.js'), W = S.size, H = Math.round(W * 16 / 9), rate = W === 1080 ? 14e6 : 7e6;
+    const M = await import('./lib/encode.js'), W = S.size, H = Math.round(W * 16 / 9), rate = W === 1080 ? 14e6 : 7e6;
     let codec = null; for (const c of ['avc', 'vp9', 'av1']) if (await M.canEncodeVideo(c, { width: W, height: H, bitrate: rate })) { codec = c; break; }
     if (!codec) throw new Error('NOENC');
-    const sound = track(); if (sound && !await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: SR, bitrate: 192e3 })) (await import('./vendor/aac.js')).registerAacEncoder();
+    const sound = track(); if (sound && !await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: SR, bitrate: 192e3 })) (await import('./lib/aac.js')).registerAacEncoder();
     s = await build(W); preview.canvas.style.visibility = 'hidden'; $('screen').append(s.canvas);
     out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
     const video = new M.CanvasSource(s.canvas, { codec, bitrate: rate, keyFrameInterval: 2 }), audio = sound && new M.AudioBufferSource({ codec: 'aac', bitrate: 192e3 });

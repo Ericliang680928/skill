@@ -7,9 +7,9 @@
 
 - 本機試用：在這個資料夾執行 `python3 -m http.server 8000`，打開 `http://localhost:8000`（直接雙擊 `index.html` 不行）。
 - 線上版：<https://year-recap-maker.netlify.app>（Netlify 專案 `year-recap-maker`，手動部署，改程式後要重新上傳）。
-- 放上網：需要 `index.html`、`app.js`、`scene.js`、`placeholders.js`、`beat.js`、`vendor/` 這幾項，放到任何靜態網站空間（必須是 https）。不要上傳 `photos/` 和 `backgrounds/`。
+- 放上網：需要 `index.html`、`app.js`、`scene.js`、`placeholders.js`、`beat.js`、`lib/` 這幾項，放到任何靜態網站空間（必須是 https）。不要上傳 `photos/` 和 `backgrounds/`。
 - 瀏覽器：需要支援 WebCodecs 的新版 Chrome、Edge 或 Safari。
-- `vendor/` 是打包好的 three.js（MIT）與 Mediabunny（MPL-2.0），負責 3D 和 mp4 封裝。字型來自 Google Fonts。
+- `lib/` 是打包好的 three.js（MIT）與 Mediabunny（MPL-2.0），負責 3D 和 mp4 封裝。字型來自 Google Fonts。
 
 ## 用指令產生
 1. 需要 `node`、`ffmpeg`、`python3`＋`numpy`，以及 `playwright` 和它的 Chromium。
