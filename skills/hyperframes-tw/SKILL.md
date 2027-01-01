@@ -71,6 +71,8 @@ node <本 skill 資料夾>/scripts/new_project.mjs event <新資料夾> --logo <
 - 賣點每條 10 個字內，寫具體的事（口味、用法、份量），不寫「品質保證」這種空話。
 - `offerNote` 最多四行，`contact` 最多三行。
 
+使用者想先看畫面時，在專案資料夾執行 `npm run dev`，會在瀏覽器開啟可播放、可拖時間軸的預覽，顯示的是範本預設值。不要請使用者直接雙擊 `index.html`：文字要由 HyperFrames 帶入，直接開會是空白。
+
 ## 5. 輸出與檢查
 
 ```sh
