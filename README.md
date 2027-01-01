@@ -12,6 +12,7 @@ Personal collection of Claude skills.
 | [marketing-strategist](skills/marketing-strategist/SKILL.md) | 行銷策略與內容：台灣常用平台（FB、IG、Threads、LINE 官方帳號、YouTube）的社群企劃、內容排程、活動宣傳與文案。Adapted from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
 | [sales-strategist](skills/sales-strategist/SKILL.md) | 業務策略與提案：拜訪準備、探詢需求（SPIN／落差分析／痛點漏斗）、異議處理、跟進訊息與提案書。Adapted from [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). |
 | [line-order-parser](skills/line-order-parser/SKILL.md) | LINE 批發訂單整理：把客戶在 LINE 傳的口語訂單、截圖、手寫單對照品項主檔與別名，整理成訂單表，不確定的標出來並擬好回問草稿，確認後輸出 ERP 匯入用 CSV。 |
+| [lottery-draw](skills/lottery-draw/SKILL.md) | 苗栗IMC 第15屆抽獎公版：後台可建立多組抽獎，貼上名單後一次抽一位、全螢幕登機證動畫，支援不在場重抽、煙火音效與得獎名單放大；名單只留在瀏覽器。 |
 | [hallmark](skills/hallmark/SKILL.md) | 網頁設計 skill：50 個主題、自動檢查「AI 味」版面（瀏覽器多寬度實測），支援 redesign / audit。Source: [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT). |
 | [book-to-skill](skills/book-to-skill/SKILL.md) | 把書（PDF、EPUB、DOCX、Markdown、HTML、RTF）或公司手冊、SOP 拆成 skill：每章重點、名詞表、做法整理、速查表。生成答案的準確度官方尚未測量，別人的書轉成的 skill 僅供個人使用。Source: [virgiliojr94/book-to-skill](https://github.com/virgiliojr94/book-to-skill) (MIT). |
 | [filee](skills/filee/SKILL.md) | 離線轉檔：用 Filee 指令在自己的電腦批次轉換圖片、文件、PDF、試算表與影音，含 HEIC 轉 JPG、報價單轉 PDF、PDF 表格轉 Excel 的做法與檢查重點；需先安裝 Filee。Adapted from [KnifeLemon/Filee](https://github.com/KnifeLemon/Filee) (MIT). |
