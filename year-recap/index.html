@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 h1{font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:0 0 10px}
 h2{font-weight:900;font-size:21px;line-height:1.3;margin:0 0 12px}
-p{margin:0 0 12px}.by{display:inline-block;background:var(--accent);color:var(--on);border-radius:8px;padding:3px 12px;font-weight:700}.hint{color:var(--mute);font-size:14px}
+p{margin:0 0 12px}.by{display:inline-flex;align-items:center;gap:6px;min-height:44px;background:var(--accent);color:var(--on);border-radius:10px;padding:4px 14px;font-weight:700;text-decoration:none}.by:hover{text-decoration:underline}.by svg{width:18px;height:18px;fill:currentColor}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.hint{color:var(--mute);font-size:14px}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);cursor:pointer;font-weight:700}
 button:disabled{opacity:.45;cursor:default}
@@ -73,7 +73,7 @@ a{color:inherit}footer{font-size:14px;color:var(--mute);border-top:1px solid var
 </div></div>
 <div class="panel">
   <h1>年度回顧產生器</h1>
-  <p class="by">AI省工室 製作</p>
+  <p><a class="by" href="https://youtube.com/@aishenggong" target="_blank" rel="noopener">AI省工室 製作<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="sr">，前往 YouTube 頻道（開新分頁）</span></a></p>
   <p>選照片、改文字，做出一支 9 秒的直式影片。</p>
   <p class="hint">照片只在這台裝置上處理，不會上傳。重新整理網頁後，照片要再選一次。</p>
 
@@ -128,7 +128,7 @@ a{color:inherit}footer{font-size:14px;color:var(--mute);border-top:1px solid var
     <p class="err" id="makeErr" role="alert" hidden></p>
     <div id="done" hidden><p id="doneText"></p><div class="row"><button class="main" id="save" type="button">下載影片</button><button id="share" type="button">分享或存到相簿</button><button id="back" type="button">回到編輯</button></div></div>
   </section>
-  <footer><p>© AI省工室</p>建議使用最新版的 Chrome、Edge 或 Safari。從 LINE 或 Facebook 開啟時，請改用外部瀏覽器，才能下載影片。</footer>
+  <footer><p>© <a href="https://youtube.com/@aishenggong" target="_blank" rel="noopener">AI省工室 YouTube 頻道</a></p>建議使用最新版的 Chrome、Edge 或 Safari。從 LINE 或 Facebook 開啟時，請改用外部瀏覽器，才能下載影片。</footer>
 </div>
 </main>
 <dialog id="cropBox" aria-labelledby="cropTitle">
