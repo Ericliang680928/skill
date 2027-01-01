@@ -57,6 +57,7 @@ $('form').addEventListener('submit', async (e) => {
   $('go').disabled = true; $('result').hidden = true; say('正在讀取貼文…');
   try {
     const res = await fetch('/api/post?' + new URLSearchParams({ url: $('url').value }));
+    if (res.status === 401) return location.reload(); // 登入過期
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     post = data; render();

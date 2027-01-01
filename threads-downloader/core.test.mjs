@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertCdnUrl, extractPost, fetchPost, parsePostUrl } from './core.mjs';
+import { handle } from './handler.mjs';
 import { createServer } from './server.mjs';
 
 const CDN = 'https://scontent-tpe1-1.cdninstagram.com/';
@@ -37,7 +38,7 @@ test('代理只接受 Meta CDN', () => {
 test('伺服器:解析、下載、Range、拒絕', async (t) => {
   const fake = async (u, o) => String(u).includes('threads.com') ? new Response(html)
     : new Response('abc', { status: o.headers.range ? 206 : 200, headers: { 'content-type': 'image/jpeg', ...(o.headers.range && { 'content-range': 'bytes 0-2/9' }) } });
-  const s = createServer(fake).listen(0, '127.0.0.1');
+  const s = createServer({ fetchImpl: fake }).listen(0, '127.0.0.1');
   t.after(() => s.close());
   await new Promise((r) => s.once('listening', r));
   const base = `http://127.0.0.1:${s.address().port}`;
@@ -48,4 +49,27 @@ test('伺服器:解析、下載、Range、拒絕', async (t) => {
   const part = await fetch(`${base}/api/media?url=${CDN}one.jpg`, { headers: { range: 'bytes=0-2' } });
   assert.equal(part.status, 206); await part.text();
   assert.equal((await fetch(`${base}/api/media?url=https://example.com/`)).status, 403);
+});
+
+test('密碼保護:未登入全擋,登入後可用,偽造與過期 cookie 無效', async () => {
+  const password = 'correct-horse-battery';
+  const opt = { password, page: async () => new Response('HOME'), fetchImpl: async () => new Response(html) };
+  const call = (path, init) => handle(new Request(`https://x.test${path}`, init), opt);
+  const post = (pw) => call('/login', { method: 'POST', body: new URLSearchParams({ password: pw }) });
+  const withCookie = (cookie, path = '/') => call(path, { headers: { cookie } });
+
+  for (const p of ['/', '/index.html', '/api/post?url=ABC_1-x', `/api/media?url=${CDN}x.jpg`]) assert.equal((await call(p)).status, 401, p);
+  for (const pw of ['', 'wrong']) { const r = await post(pw); assert.equal(r.status, 401); assert.equal(r.headers.get('set-cookie'), null); }
+  assert.equal((await call('/login', { method: 'POST' })).status, 401);
+
+  const set = (await post(password)).headers.get('set-cookie');
+  assert.match(set, /HttpOnly; SameSite=Lax; .*Secure/);
+  const cookie = set.split(';')[0];
+  assert.equal(await (await withCookie(`a=1; ${cookie}`)).text(), 'HOME');
+  assert.equal((await withCookie(cookie, '/api/post?url=ABC_1-x')).status, 200);
+
+  const [exp, sig] = cookie.slice('session='.length).split('.');
+  assert.equal((await withCookie(`session=${Number(exp) + 1}.${sig}`)).status, 401);
+  assert.equal((await withCookie(`session=1.${sig}`)).status, 401);
+  assert.equal((await handle(new Request('https://x.test/', { headers: { cookie } }), { ...opt, password: 'another-password' })).status, 401);
 });
