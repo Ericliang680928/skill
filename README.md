@@ -39,3 +39,12 @@ python3 comfyui-music-video/scripts/plan_segments.py song.mp3 --shots 12 [--allo
 python3 comfyui-music-video/scripts/comfy_client.py --url URL fanout workflow_template.json plan.json --image singer.png --audio vocals.wav --wait --out clips/
 python3 comfyui-music-video/scripts/assemble.py clips/ --audio song.mp3 --plan plan.json -o mv.mp4
 ```
+
+## video-editing
+
+不用寫程式，打字就能剪片。Claude 會用 FFmpeg 剪接、Whisper 上字幕、HyperFrames 做字卡，並照你的 Style Guide 剪每一支影片。
+
+1. 在**你自己的電腦**打開 Claude 電腦版的 Code 分頁（需付費方案），把 `video-editing/` 複製到 `~/.claude/skills/`。
+2. 說「幫我安裝剪片工具」。
+3. 說「開一支新影片，叫＿＿」，把素材放進 `1_素材/`。
+4. 說「幫我剪這支」。不滿意就說哪裡要改；加一句「以後都照這樣改」，就會寫進 `STYLE_GUIDE.md`，之後每支都照做。
