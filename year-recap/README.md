@@ -15,7 +15,7 @@
 1. 需要 `node`、`ffmpeg`、`python3`＋`numpy`，以及 `playwright` 和它的 Chromium。
 2. `npm install`
 3. 把照片或短片放進 `photos/`，依檔名排序，最多 24 個（jpg、png、webp、mp4、mov、m4v）。不足 24 個會重複使用；沒放就用示意圖。`photos/` 不會進版控。
-4. 在 `config.json` 改年份、文字和顏色。
+4. 在 `config.json` 改年份、文字和顏色。加上 `"credit": "AI省工室"` 會在片尾右下角出現小字（網頁產生器固定會加）。
 5. `node render.mjs`，成品在 `out/recap.mp4`。
 
 ## 選項

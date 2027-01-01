@@ -106,7 +106,7 @@ function backdrop() { // a plain photo on the far wall: the editing window appea
 }
 function build(width, renderer) {
   const n = photos.length, cards = n ? Math.max(n, 12) : MAX_CARDS; // a few photos are repeated so the wall is not empty
-  return createScene({ cfg: { ...S, year: S.year || ' ', lamp: '#ff9d45', cards }, sources: photos.map(p => [p.view]), bestFirst: true, bg: backdrop(), width, font: FONT, renderer });
+  return createScene({ cfg: { ...S, year: S.year || ' ', lamp: '#ff9d45', cards, credit: 'AI省工室' }, sources: photos.map(p => [p.view]), bestFirst: true, bg: backdrop(), width, font: FONT, renderer });
 }
 let preview = null, timer = 0, building = null, stale = false, t = 3.4, playing = false, exporting = false, started = 0;
 function rebuild(wait = 250) { back(); clearTimeout(timer); timer = setTimeout(refresh, wait); }

@@ -13,7 +13,7 @@ const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width
 
 
 /** Builds the whole animation. Used by render.js (command line) and app.js (web page).
- *  cfg      year, topText, nextYear, nextTopText, accent, lamp, cards
+ *  cfg      year, topText, nextYear, nextTopText, accent, lamp, cards, credit (optional small line in the corner at the end)
  *  sources  one array of frames (images or canvases) per photo; empty = illustrated stand-ins
  *  bg       optional photo backdrop: { meta, clean, layers: [image] }; otherwise a 3D room
  *  bestFirst hang the first photos where they are seen best, instead of scattering them in order
@@ -21,7 +21,7 @@ const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width
 export async function createScene({ cfg, sources = [], bg = null, width: W = 1080, font: FONT, renderer, bestFirst = false }) {
 const H = Math.round(W * 16 / 9), BG = bg && bg.meta;
 let seed = 20261; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-await Promise.all([900, 500].map(w => document.fonts.load(`${w} 80px ${FONT}`, `0123456789月 ${cfg.year}${cfg.topText}${cfg.nextYear}${cfg.nextTopText}`))).catch(() => {});
+await Promise.all([900, 700, 500].map(w => document.fonts.load(`${w} 80px ${FONT}`, `0123456789月 ${cfg.year}${cfg.topText}${cfg.nextYear}${cfg.nextTopText}${cfg.credit || ''}`))).catch(() => {});
 
 // ---------- renderer ----------
 renderer ||= new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: false });
@@ -236,6 +236,9 @@ const digits = [...cfg.year], SIZE = W * .285; tg.font = `900 ${SIZE}px ${FONT}`
 const adv = digits.map(d => tg.measureText(d).width * .97), total = adv.reduce((a, b) => a + b, 0);
 function drawTitle(t) {
   tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H);
+  const ck = cfg.credit ? prog(t, 6.9, 7.3) * (1 - prog(t, 8.3, 8.65)) : 0; // gone before the last frames blend into the first, so the loop stays clean
+  if (ck) { tg.globalAlpha = ck; tg.font = `700 ${W * .034}px ${FONT}`; tg.textAlign = 'right'; tg.textBaseline = 'alphabetic'; tg.fillStyle = '#fff'; tg.shadowColor = 'rgba(0,0,0,.75)'; tg.shadowBlur = W * .012;
+    tg.fillText(cfg.credit, W * .95, H * .97); tg.shadowBlur = 0; tg.shadowColor = 'transparent'; tg.globalAlpha = 1; }
   if (t < 1.45 || t > 6.2) return;
   const o = inOut(prog(t, 5.05, 5.75));
   P.set(0, VIEW.y + .1, SCRZ).project(cam);
